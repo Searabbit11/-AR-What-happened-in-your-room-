@@ -1,18 +1,17 @@
 ﻿using UnityEngine;
 
-namespace _01._Script.PSY._01.Scripts.System
+namespace ParkSeyang
 {
-    public struct hitInfo
+    public struct HitInfo
     {
         public ICleanAgent receiver;
-        
+
         public Vector3 hitPoint;
         public GameObject hitObject;
     }
 
-
     public interface ICleanAgent
     {
-        void TakeDamage(hitInfo hitInfo);
+        void TakeDamage(HitInfo hitInfo);
     }
 }

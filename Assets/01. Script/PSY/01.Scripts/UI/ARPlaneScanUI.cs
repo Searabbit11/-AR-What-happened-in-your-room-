@@ -1,70 +1,107 @@
-﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-namespace _01._Script.PSY._01.Scripts.AR
+namespace ParkSeyang
 {
-    public class ARPlaneScanUI : MonoBehaviour
+    public class ARPlaneScanUI : BaseUI
     {
-        [Header("스캔정보 제공")] 
+        public override UIType UIType => UIType.ARPlaneScan;
+        public override bool IsPopup => false; 
+
+        [Header("스캔 정보 제공")]
         [SerializeField] private ARScanProvider scanProvider;
         
-        [Header("UI 진행도")]
-        // 현재 진행율을 표시해주는 텍스트
-        [SerializeField] private TMP_Text progressValueText; 
-        // 어디를 덜 탐색했는지 알려주는 텍스트
+        [Header("UI 요소")]
+        [SerializeField] private TMP_Text progressValueText;
         [SerializeField] private TMP_Text guideInstructionText;
+        [SerializeField] private Button scanCompleteButton;
         
+        [Header("카운트다운 설정")]
+        [SerializeField] private CanvasGroup countdownGroup;
+        [SerializeField] private TMP_Text countdownText;
+        [SerializeField] private float countdownDuration = 5f;
+
+        private bool isScanFinished = false;
         private const float PercentageMultiplier = 100.0f;
         private const float CompletionThreshold = 1.0f;
 
-        private void OnEnable() => scanProvider.OnScanProgressUpdated += UpdateScanDisplay;
-       
+        protected override void Awake()
+        {
+            base.Awake();
+            if (scanCompleteButton != null)
+            {
+                scanCompleteButton.gameObject.SetActive(false);
+                scanCompleteButton.onClick.AddListener(OnScanCompleteButtonClicked);
+            }
 
-        private void OnDisable() => scanProvider.OnScanProgressUpdated -= UpdateScanDisplay;
-   
+            if (countdownGroup != null)
+            {
+                countdownGroup.alpha = 0f;
+                countdownGroup.gameObject.SetActive(false);
+            }
+        }
 
-        
-        /// <summary>
-        /// 수평/수직 진행률을 바탕으로 UI 텍스트를 갱신
-        /// </summary>
+        private void OnEnable()
+        {
+            if (scanProvider != null)
+            {
+                scanProvider.OnScanProgressUpdated += UpdateScanDisplay;
+                scanProvider.SetScanActive(true);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (scanProvider != null)
+            {
+                scanProvider.OnScanProgressUpdated -= UpdateScanDisplay;
+            }
+        }
+
         private void UpdateScanDisplay(float horizonProgress, float verticalProgress)
         {
-            // 1. 전체 진행률 계산 (수평/수직 평균치 또는 최소치 기준 - 여기서는 평균으로 예시)
+            if (isScanFinished == true)
+            {
+                return;
+            }
+
             float totalProgress = (horizonProgress + verticalProgress) * 0.5f;
             int percentage = Mathf.RoundToInt(totalProgress * PercentageMultiplier);
 
             if (progressValueText != null)
             {
-                progressValueText.text = $"스캔 진행률 : {percentage}";
+                progressValueText.text = $"지형 스캔 진행률: {percentage}%";
             }
-            // 2. 상황에 맞는 안내 메시지 출력
+
             UpdateGuideMessage(horizonProgress, verticalProgress);
+
+            // 모든 조건 충족 시 스캔 완료 버튼 활성화
+            if (scanProvider.IsScanRequirementMet() == true)
+            {
+                if (scanCompleteButton != null && scanCompleteButton.gameObject.activeSelf == false)
+                {
+                    scanCompleteButton.gameObject.SetActive(true);
+                    guideInstructionText.text = "지형 스캔이 완료되었습니다!";
+                }
+            }
         }
 
-        /// <summary>
-        /// 부족한 스캔 영역에 따라 안내 텍스트 변경
-        /// </summary>
         private void UpdateGuideMessage(float horizonProgress, float verticalProgress)
         {
-            if (guideInstructionText == null)
+            if (guideInstructionText == null || scanProvider.IsScanRequirementMet() == true)
             {
-                Debug.LogError("안내텍스트가 비어있습니다!");
                 return;
             }
 
-            if (horizonProgress >= CompletionThreshold && verticalProgress >= CompletionThreshold)
-            {
-                guideInstructionText.text = "공간 분식이 완료되었습니다!";
-            }
-            else if (horizonProgress < CompletionThreshold && verticalProgress < CompletionThreshold)
+            if (horizonProgress < CompletionThreshold && verticalProgress < CompletionThreshold)
             {
                 guideInstructionText.text = "주변의 바닥과 벽을 골고루 비춰주세요.";
             }
             else if (horizonProgress < CompletionThreshold)
             {
-                guideInstructionText.text = "바닥 면적을 조금 더 스캔해주세요";
+                guideInstructionText.text = "바닥 면적을 조금 더 스캔해주세요.";
             }
             else if (verticalProgress < CompletionThreshold)
             {
@@ -72,6 +109,79 @@ namespace _01._Script.PSY._01.Scripts.AR
             }
         }
 
-        public void SetVisibility(bool isVisible) => gameObject.SetActive(isVisible);
+        private void OnScanCompleteButtonClicked()
+        {
+            isScanFinished = true;
+
+            // 스캔 완료 버튼 및 정보 텍스트 숨기기
+            if (scanCompleteButton != null)
+            {
+                scanCompleteButton.gameObject.SetActive(false);
+            }
+
+            if (progressValueText != null)
+            {
+                progressValueText.gameObject.SetActive(false);
+            }
+
+            if (guideInstructionText != null)
+            {
+                guideInstructionText.gameObject.SetActive(false);
+            }
+
+            // 평면 감지 중단
+            if (scanProvider != null)
+            {
+                scanProvider.SetScanActive(false);
+            }
+
+            StartCoroutine(CountdownRoutine());
+        }
+
+        private IEnumerator CountdownRoutine()
+        {
+            if (countdownGroup == null)
+            {
+                yield break;
+            }
+
+            countdownGroup.gameObject.SetActive(true);
+            
+            // Fade-in 효과
+            float fadeDuration = 0.5f;
+            float timer = 0f;
+            while (timer < fadeDuration)
+            {
+                timer += Time.deltaTime;
+                countdownGroup.alpha = Mathf.Lerp(0f, 1f, timer / fadeDuration);
+                yield return null;
+            }
+            countdownGroup.alpha = 1f;
+
+            // 카운트다운 진행
+            float currentCount = countdownDuration;
+            while (currentCount > 0)
+            {
+                if (countdownText != null)
+                {
+                    countdownText.text = Mathf.CeilToInt(currentCount).ToString();
+                }
+                currentCount -= Time.deltaTime;
+                yield return null;
+            }
+
+            if (countdownText != null)
+            {
+                countdownText.text = "START!";
+            }
+
+            yield return new WaitForSeconds(1.0f);
+            
+            // 게임 시작 로직 실행 (예: 게임 매니저 알림)
+            Debug.Log("AR Game Start!");
+            
+            // UI 정리
+            Close();
+        }
     }
 }

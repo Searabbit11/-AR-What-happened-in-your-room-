@@ -1,6 +1,6 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-namespace _01._Script.PSY._01.Scripts
+namespace ParkSeyang
 {
     public class ObjectSpawner : MonoBehaviour
     {

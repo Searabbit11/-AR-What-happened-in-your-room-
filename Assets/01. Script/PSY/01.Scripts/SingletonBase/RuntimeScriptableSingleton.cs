@@ -1,31 +1,22 @@
 using UnityEngine;
-using System;
-using System.Dynamic;
 
-public class RuntimeScriptableSingleton<T> : ScriptableObject where T: ScriptableObject
+namespace ParkSeyang
 {
-    private static T instance;
-
-    public static T Instance
+    public class RuntimeScriptableSingleton<T> : ScriptableObject where T : ScriptableObject
     {
-        get
+        private static T instance;
+
+        public static T Instance
         {
-            if (instance == null)
+            get
             {
-                instance = CreateInstance<T>();
+                if (instance == null)
+                {
+                    instance = CreateInstance<T>();
+                }
+
+                return instance;
             }
-
-            return instance;
         }
-    }
-
-    void Start()
-    {
-        
-    }
-    
-    void Update()
-    {
-        
     }
 }

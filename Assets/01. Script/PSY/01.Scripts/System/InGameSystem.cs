@@ -1,4 +1,4 @@
-﻿namespace _01._Script.PSY._01.Scripts.System
+namespace ParkSeyang
 {
     public class InGameSystem
     {

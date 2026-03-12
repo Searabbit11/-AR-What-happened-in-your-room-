@@ -1,4 +1,4 @@
-﻿namespace _01._Script.PSY._01.Scripts.UI
+namespace ParkSeyang
 {
     public class LoginUI
     {

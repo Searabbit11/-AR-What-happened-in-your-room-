@@ -1,13 +1,17 @@
-﻿namespace _01._Script.PSY._01.Scripts.UI
+namespace ParkSeyang
 {
     public enum UIType
     {
-        Popup,
-        Title,
-        Login,
-        InGame,
+        None,
         HUD,
-        Result,
-        Menu
+        Inventory,
+        Equip,
+        Skill,
+        Stat,
+        Menu,
+        WarningPopup,
+        Loading,
+        Title,
+        ARPlaneScan,
     }
 }
