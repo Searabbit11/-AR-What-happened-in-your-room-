@@ -26,6 +26,14 @@ namespace ParkSeyang
         private float currentHorizontalArea = 0.0f;
         private float currentVerticalArea = 0.0f;
 
+        private void Awake()
+        {
+            if (planeManager == null)
+            {
+                Debug.LogError("[ARScanProvider] ARPlaneManager가 할당되지 않았습니다. 인스펙터에서 XR Origin의 PlaneManager를 연결해주세요.");
+            }
+        }
+
         private void OnEnable()
         {
             if (planeManager != null)
@@ -45,34 +53,62 @@ namespace ParkSeyang
 
         private void HandleTrackablesChanged(ARTrackablesChangedEventArgs<ARPlane> args)
         {
-            if (IsScanRequirementMet() == true)
-            {
-                return;
-            }
-
+            // 면적 계산 업데이트
             UpdateTotalAreaAABB();
             NotifyProgress();
+
+            // 계산된 면적에 따라 개별 스캔 모드(수평/수직)를 동적으로 제어합니다.
+            UpdateDetectionMode();
         }
 
-        public void SetScanActive(bool isActive)
+        private void UpdateDetectionMode()
         {
             if (planeManager == null)
             {
                 return;
             }
 
-            planeManager.enabled = isActive;
+            bool isHorizontalComplete = currentHorizontalArea >= targetHorizontalArea;
+            bool isVerticalComplete = currentVerticalArea >= targetVerticalArea;
 
-            if (isActive == false)
+            if (isHorizontalComplete == true && isVerticalComplete == true)
             {
-                foreach (var plane in planeManager.trackables)
-                {
-                    if (plane != null)
-                    {
-                        plane.gameObject.SetActive(false);
-                    }
-                }
+                // 둘 다 달성 시 전체 스캔 중단
+                SetScanActive(false);
             }
+            else if (isHorizontalComplete == true)
+            {
+                // 수평만 달성 시 수직 평면만 감지하도록 설정
+                planeManager.requestedDetectionMode = PlaneDetectionMode.Vertical;
+            }
+            else if (isVerticalComplete == true)
+            {
+                // 수직만 달성 시 수평 평면만 감지하도록 설정
+                planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal;
+            }
+            else
+            {
+                // 둘 다 미달성 시 전체 감지 유지
+                planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
+            }
+        }
+
+        public void SetScanActive(bool isActive)
+        {
+            if (planeManager == null)
+            {
+                Debug.LogWarning("[ARScanProvider] planeManager가 없어 스캔 상태를 변경할 수 없습니다.");
+                return;
+            }
+
+            if (isActive == true)
+            {
+                // 스캔을 다시 시작할 때는 감지 모드를 초기화합니다.
+                UpdateDetectionMode();
+            }
+
+            // 새로운 평면을 찾거나 기존 평면을 업데이트하는 매니저만 켜고 끕니다.
+            planeManager.enabled = isActive;
         }
 
         private void UpdateTotalAreaAABB()
@@ -136,65 +172,65 @@ namespace ParkSeyang
             currentVerticalArea = verticalValue;
         }
 
-        private List<List<ARPlane>> GroupNearbyPlanes(List<ARPlane> planes, Dictionary<TrackableId, Bounds> boundsMap)
+        private List<List<ARPlane>> GroupNearbyPlanes(List<ARPlane> planeList, Dictionary<TrackableId, Bounds> boundsDataMap)
         {
-            List<List<ARPlane>> groups = new List<List<ARPlane>>();
-            HashSet<TrackableId> visited = new HashSet<TrackableId>();
+            List<List<ARPlane>> planeGroups = new List<List<ARPlane>>();
+            HashSet<TrackableId> visitedPlaneIds = new HashSet<TrackableId>();
 
-            foreach (var startPlane in planes)
+            foreach (var startPlane in planeList)
             {
-                if (visited.Contains(startPlane.trackableId)) continue;
+                if (visitedPlaneIds.Contains(startPlane.trackableId)) continue;
 
-                List<ARPlane> currentGroup = new List<ARPlane>();
-                Queue<ARPlane> queue = new Queue<ARPlane>();
+                List<ARPlane> currentPlaneGroup = new List<ARPlane>();
+                Queue<ARPlane> planeQueue = new Queue<ARPlane>();
 
-                queue.Enqueue(startPlane);
-                visited.Add(startPlane.trackableId);
+                planeQueue.Enqueue(startPlane);
+                visitedPlaneIds.Add(startPlane.trackableId);
 
-                while (queue.Count > 0)
+                while (planeQueue.Count > 0)
                 {
-                    ARPlane p = queue.Dequeue();
-                    currentGroup.Add(p);
+                    ARPlane targetPlane = planeQueue.Dequeue();
+                    currentPlaneGroup.Add(targetPlane);
 
-                    Bounds expandedBounds = boundsMap[p.trackableId];
+                    Bounds expandedBounds = boundsDataMap[targetPlane.trackableId];
                     expandedBounds.Expand(groupingDistance);
 
-                    foreach (var other in planes)
+                    foreach (var otherPlane in planeList)
                     {
-                        if (visited.Contains(other.trackableId)) continue;
-                        if (IsHorizontal(p) != IsHorizontal(other)) continue;
+                        if (visitedPlaneIds.Contains(otherPlane.trackableId)) continue;
+                        if (IsHorizontal(targetPlane) != IsHorizontal(otherPlane)) continue;
 
-                        if (expandedBounds.Intersects(boundsMap[other.trackableId]))
+                        if (expandedBounds.Intersects(boundsDataMap[otherPlane.trackableId]))
                         {
-                            visited.Add(other.trackableId);
-                            queue.Enqueue(other);
+                            visitedPlaneIds.Add(otherPlane.trackableId);
+                            planeQueue.Enqueue(otherPlane);
                         }
                     }
                 }
-                groups.Add(currentGroup);
+                planeGroups.Add(currentPlaneGroup);
             }
-            return groups;
+            return planeGroups;
         }
 
-        private Bounds CalculateSinglePlaneBounds(ARPlane plane)
+        private Bounds CalculateSinglePlaneBounds(ARPlane targetPlane)
         {
-            Bounds bounds = new Bounds();
-            bool initialized = false;
+            Bounds planeBounds = new Bounds();
+            bool isInitialized = false;
 
-            foreach (var localPoint in plane.boundary)
+            foreach (var localPoint in targetPlane.boundary)
             {
-                Vector3 worldPoint = plane.transform.TransformPoint(new Vector3(localPoint.x, 0, localPoint.y));
-                if (initialized == false) { bounds = new Bounds(worldPoint, Vector3.zero); initialized = true; }
-                else bounds.Encapsulate(worldPoint);
+                Vector3 worldPoint = targetPlane.transform.TransformPoint(new Vector3(localPoint.x, 0, localPoint.y));
+                if (isInitialized == false) { planeBounds = new Bounds(worldPoint, Vector3.zero); isInitialized = true; }
+                else planeBounds.Encapsulate(worldPoint);
             }
-            return bounds;
+            return planeBounds;
         }
 
-        private Bounds CalculateCombinedBounds(List<ARPlane> group, Dictionary<TrackableId, Bounds> boundsMap)
+        private Bounds CalculateCombinedBounds(List<ARPlane> planeGroup, Dictionary<TrackableId, Bounds> boundsDataMap)
         {
-            Bounds combined = boundsMap[group[0].trackableId];
-            for (int i = 1; i < group.Count; i++) combined.Encapsulate(boundsMap[group[i].trackableId]);
-            return combined;
+            Bounds combinedBounds = boundsDataMap[planeGroup[0].trackableId];
+            for (int i = 1; i < planeGroup.Count; i++) combinedBounds.Encapsulate(boundsDataMap[planeGroup[i].trackableId]);
+            return combinedBounds;
         }
 
         private void NotifyProgress()
@@ -209,7 +245,7 @@ namespace ParkSeyang
             return currentHorizontalArea >= targetHorizontalArea && currentVerticalArea >= targetVerticalArea;
         }
 
-        private bool IsHorizontal(ARPlane p) => p.alignment == PlaneAlignment.HorizontalUp || p.alignment == PlaneAlignment.HorizontalDown;
-        private bool IsVertical(ARPlane p) => p.alignment == PlaneAlignment.Vertical;
+        private bool IsHorizontal(ARPlane targetPlane) => targetPlane.alignment == PlaneAlignment.HorizontalUp || targetPlane.alignment == PlaneAlignment.HorizontalDown;
+        private bool IsVertical(ARPlane targetPlane) => targetPlane.alignment == PlaneAlignment.Vertical;
     }
 }

@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace ParkSeyang
 {
@@ -222,27 +223,34 @@ namespace ParkSeyang
                 return;
             }
 
-            // PC 에디터 테스트를 위한 단축키는 유지하되, AR 팝업 상태 업데이트에 집중합니다.
-            if (Input.GetKeyDown(KeyCode.Escape))
+            var keyboard = Keyboard.current;
+            if (keyboard != null)
             {
-                if (IsPopupOpen == true)
+                // ESC 키 또는 안드로이드 뒤로가기 버튼 대응
+                if (keyboard.escapeKey.wasPressedThisFrame == true)
                 {
-                    CloseAllPopup();
+                    if (IsPopupOpen == true)
+                    {
+                        CloseAllPopup();
+                    }
+                    else
+                    {
+                        ToggleUI(UIType.Menu);
+                    }
                 }
-                else
+
+#if UNITY_EDITOR
+                // 에디터 테스트를 위한 단축키
+                if (keyboard.kKey.wasPressedThisFrame == true)
                 {
-                    ToggleUI(UIType.Menu);
+                    ToggleUI(UIType.Skill);
                 }
-            }
 
-            if (Input.GetKeyDown(KeyCode.K))
-            {
-                ToggleUI(UIType.Skill);
-            }
-
-            if (Input.GetKeyDown(KeyCode.I))
-            {
-                ToggleUI(UIType.Inventory);
+                if (keyboard.iKey.wasPressedThisFrame == true)
+                {
+                    ToggleUI(UIType.Inventory);
+                }
+#endif
             }
 
             UpdateGlobalState();

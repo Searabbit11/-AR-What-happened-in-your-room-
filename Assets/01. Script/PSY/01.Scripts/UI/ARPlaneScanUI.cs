@@ -174,6 +174,29 @@ namespace ParkSeyang
             {
                 countdownText.text = "START!";
             }
+            
+            // [추가] 지형 스캔 완료 후 게임 월드 구성 오브젝트 생성
+            // 씬에 배치된 매니저들을 찾아서 스폰 명령을 내립니다.
+            var spawner = Object.FindAnyObjectByType<ARObjectSpawner>();
+            var tankSystem = Object.FindAnyObjectByType<WaterTankSystem>();
+
+            if (spawner != null)
+            {
+                spawner.SpawnContaminations();
+            }
+            else
+            {
+                Debug.LogWarning("[ARPlaneScanUI] ARObjectSpawner를 찾을 수 없습니다.");
+            }
+
+            if (tankSystem != null)
+            {
+                tankSystem.SpawnWaterTank();
+            }
+            else
+            {
+                Debug.LogWarning("[ARPlaneScanUI] WaterTankSystem을 찾을 수 없습니다.");
+            }
 
             yield return new WaitForSeconds(1.0f);
             
