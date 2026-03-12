@@ -19,10 +19,10 @@ namespace _01._Script.PSY._01.Scripts.AR
         private const float PercentageMultiplier = 100.0f;
         private const float CompletionThreshold = 1.0f;
 
-        private void OnEnable() => scanProvider.OnScanProgressUpdate += UpdateScanDisplay;
+        private void OnEnable() => scanProvider.OnScanProgressUpdated += UpdateScanDisplay;
        
 
-        private void OnDisable() => scanProvider.OnScanProgressUpdate -= UpdateScanDisplay;
+        private void OnDisable() => scanProvider.OnScanProgressUpdated -= UpdateScanDisplay;
    
 
         

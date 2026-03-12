@@ -17,7 +17,7 @@ namespace _01._Script.PSY._01.Scripts.AR
         [SerializeField] private float targetVerticalArea = 2.0f;
         
         // 이벤트 : (수평 진행률 0 ~ 100% , 수직 진행률 0 ~ 100)
-        public event Action<float, float> OnScanProgressUpdate;
+        public event Action<float, float> OnScanProgressUpdated;
 
         private float currentHorizontalArea = 0.0f;
         private float currentVerticalArea = 0.0f;
@@ -70,7 +70,7 @@ namespace _01._Script.PSY._01.Scripts.AR
             float horizontalProgress = Mathf.Clamp01(currentHorizontalArea / targetHorizontalArea);
             float verticalProgress = Mathf.Clamp01(currentVerticalArea / targetVerticalArea);
             
-            OnScanProgressUpdate?.Invoke(horizontalProgress, verticalProgress);
+            OnScanProgressUpdated?.Invoke(horizontalProgress, verticalProgress);
             
         }
 

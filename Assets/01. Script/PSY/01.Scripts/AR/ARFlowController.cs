@@ -13,9 +13,9 @@ namespace _01._Script.PSY._01.Scripts.AR
 
 
             // 이벤트 데이터(float, float)는 받지만 사용하지 않음을 _ 기호로 명시
-        private void OnEnable() => scanProvider.OnScanProgressUpdate +=
+        private void OnEnable() => scanProvider.OnScanProgressUpdated +=
             CheckGameStartCondition;
-        private void OnDisable() => scanProvider.OnScanProgressUpdate -=
+        private void OnDisable() => scanProvider.OnScanProgressUpdated -=
             CheckGameStartCondition;
         
         
