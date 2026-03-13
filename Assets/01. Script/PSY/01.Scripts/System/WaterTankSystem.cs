@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -5,7 +6,7 @@ using UnityEngine.XR.ARSubsystems;
 namespace ParkSeyang
 {
     /// <summary>
-    /// AR 게임 시작 시, 물을 충전할 수 있는 물탱크(Water Tank)를 지면에 배치하는 시스템입니다.
+    /// AR 게임 시작 시, 물을 충전할 수 있는 물탱크(Water Tank)를 지면에 배치하는 시스템 매니저입니다.
     /// </summary>
     public class WaterTankSystem : MonoBehaviour
     {
