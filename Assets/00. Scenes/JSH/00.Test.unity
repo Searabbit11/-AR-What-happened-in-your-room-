@@ -628,7 +628,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a88b9b4707fb486cb2d7e625520c3c5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuthUIController
-  emailInput: {fileID: 0}
+  idInput: {fileID: 0}
   passwordInput: {fileID: 0}
   loginButton: {fileID: 0}
   signUpButton: {fileID: 0}
@@ -1106,7 +1106,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a88b9b4707fb486cb2d7e625520c3c5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AuthUIController
-  emailInput: {fileID: 396973455}
+  idInput: {fileID: 396973455}
   passwordInput: {fileID: 573172531}
   loginButton: {fileID: 604615295}
   signUpButton: {fileID: 141041160}
