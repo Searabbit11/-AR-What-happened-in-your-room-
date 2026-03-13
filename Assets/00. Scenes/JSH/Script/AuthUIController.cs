@@ -1,83 +1,87 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
-using TMPro; // TMP 사용 시 필요
-using Cysharp.Threading.Tasks;
-
-public sealed class AuthUIController : MonoBehaviour
+﻿namespace JSH
 {
-    [Header("UI References")]
-    [SerializeField] private InputField emailInput;
-    [SerializeField] private InputField passwordInput;
-    [SerializeField] private Button loginButton;
-    [SerializeField] private Button signUpButton;
-    [SerializeField] private Text statusText;
-    [SerializeField] private GameObject loadingOverlay;
+    using UnityEngine;
+    using UnityEngine.UI;
+    using UnityEngine.Serialization;
+    using Cysharp.Threading.Tasks;
 
-    private void Awake()
+    public sealed class AuthUIController : MonoBehaviour
     {
-        // 1. 버튼 리스너 등록 전 Null 체크
-        if (loginButton != null) loginButton.onClick.AddListener(() => OnLoginClicked().Forget());
-        if (signUpButton != null) signUpButton.onClick.AddListener(() => OnSignUpClicked().Forget());
+        [Header("UI References")]
+        [SerializeField] [FormerlySerializedAs("emailInput")] private InputField idInput;
+        [SerializeField] private InputField passwordInput;
+        [SerializeField] private Button loginButton;
+        [SerializeField] private Button signUpButton;
+        [SerializeField] private Text statusText;
+        [SerializeField] private GameObject loadingOverlay;
 
-        // 2. 초기 UI 상태 설정 (안전하게 호출)
-        ResetUI();
-    }
-
-    private void ResetUI()
-    {
-        // 변수가 할당되어 있을 때만 접근 (NullReferenceException 방지)
-        if (statusText != null)
+        private void Awake()
         {
-            statusText.text = "정보를 입력하세요.";
-            statusText.color = Color.gray;
+            if (loginButton != null) loginButton.onClick.AddListener(() => OnLoginClicked().Forget());
+            if (signUpButton != null) signUpButton.onClick.AddListener(() => OnSignUpClicked().Forget());
+
+            ResetUI();
         }
 
-        if (loadingOverlay != null)
+        private void ResetUI()
         {
-            loadingOverlay.SetActive(false);
-        }
-    }
+            if (statusText != null)
+            {
+                statusText.text = "ID와 비밀번호를 입력하세요.";
+                statusText.color = Color.gray;
+            }
 
-    private async UniTaskVoid OnLoginClicked()
-    {
-        if (emailInput == null || passwordInput == null) return;
-
-        SetLoading(true);
-        if (statusText != null) statusText.text = "로그인 중...";
-
-        var result = await FirebaseAuthManager.Instance.SignInAsync(emailInput.text, passwordInput.text);
-
-        if (statusText != null)
-        {
-            statusText.text = result.message;
-            statusText.color = result.success ? Color.green : Color.red;
+            if (loadingOverlay != null)
+            {
+                loadingOverlay.SetActive(false);
+            }
         }
 
-        SetLoading(false);
-    }
-
-    private async UniTaskVoid OnSignUpClicked()
-    {
-        if (emailInput == null || passwordInput == null) return;
-
-        SetLoading(true);
-        if (statusText != null) statusText.text = "회원가입 중...";
-
-        var result = await FirebaseAuthManager.Instance.SignUpAsync(emailInput.text, passwordInput.text);
-
-        if (statusText != null)
+        private async UniTaskVoid OnLoginClicked()
         {
-            statusText.text = result.message;
-            statusText.color = result.success ? Color.green : Color.red;
+            Debug.Log($"[AuthUIController] OnLoginClicked called. ID: {idInput.text}");
+            if (idInput == null || passwordInput == null) return;
+
+            SetLoading(true);
+            if (statusText != null) statusText.text = "로그인 중...";
+
+            var result = await FirebaseAuthManager.Instance.SignInWithIdAsync(idInput.text, passwordInput.text, this.GetCancellationTokenOnDestroy());
+            Debug.Log($"[AuthUIController] Login result: {result.success}, {result.message}");
+
+            if (statusText != null)
+            {
+                statusText.text = result.message;
+                statusText.color = result.success ? Color.green : Color.red;
+            }
+
+            SetLoading(false);
         }
 
-        SetLoading(false);
-    }
+        private async UniTaskVoid OnSignUpClicked()
+        {
+            Debug.Log($"[AuthUIController] OnSignUpClicked called. ID: {idInput.text}");
+            if (idInput == null || passwordInput == null) return;
 
-    private void SetLoading(bool isLoading)
-    {
-        if (loginButton != null) loginButton.interactable = !isLoading;
-        if (signUpButton != null) signUpButton.interactable = !isLoading;
-        if (loadingOverlay != null) loadingOverlay.SetActive(isLoading);
+            SetLoading(true);
+            if (statusText != null) statusText.text = "회원가입 중...";
+
+            var result = await FirebaseAuthManager.Instance.SignUpWithIdAsync(idInput.text, passwordInput.text, this.GetCancellationTokenOnDestroy());
+            Debug.Log($"[AuthUIController] SignUp result: {result.success}, {result.message}");
+
+            if (statusText != null)
+            {
+                statusText.text = result.message;
+                statusText.color = result.success ? Color.green : Color.red;
+            }
+
+            SetLoading(false);
+        }
+
+        private void SetLoading(bool isLoading)
+        {
+            if (loginButton != null) loginButton.interactable = !isLoading;
+            if (signUpButton != null) signUpButton.interactable = !isLoading;
+            if (loadingOverlay != null) loadingOverlay.SetActive(isLoading);
+        }
     }
 }
