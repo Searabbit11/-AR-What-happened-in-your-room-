@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask",
     "com.unity.device-simulator.devices": "1.0.1",
     "com.unity.feature.development": "1.0.2",
     "com.unity.inputsystem": "1.18.0",
@@ -7,7 +8,9 @@
     "com.unity.mobile.android-logcat": "1.4.7",
     "com.unity.multiplayer.center": "1.0.1",
     "com.unity.render-pipelines.universal": "17.3.0",
+    "com.unity.shadergraph": "17.3.0",
     "com.unity.timeline": "1.8.10",
+    "com.unity.xr-content.xr-sim-environments": "file:../ContentPackages\\com.unity.xr-content.xr-sim-environments-2.1.1.tgz",
     "com.unity.xr.arcore": "6.3.3",
     "com.unity.xr.arfoundation": "6.3.3",
     "com.unity.xr.arkit": "6.3.3",
