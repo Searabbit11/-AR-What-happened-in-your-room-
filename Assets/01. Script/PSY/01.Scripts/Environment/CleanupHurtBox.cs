@@ -1,0 +1,50 @@
+using UnityEngine;
+
+namespace ParkSeyang
+{
+    /// <summary>
+    /// 세척 가능한 오브젝트의 실제 충돌 범위를 담당하는 컴포넌트입니다. (HurtBox 계승)
+    /// </summary>
+    [RequireComponent(typeof(Collider))]
+    public class CleanupHurtBox : MonoBehaviour
+    {
+        public ICleanable Owner { get; private set; }
+        
+        [SerializeField] private Collider hurtCollider;
+        public Collider Collider => hurtCollider;
+
+        private void Awake()
+        {
+            if (hurtCollider == null)
+            {
+                hurtCollider = GetComponent<Collider>();
+            }
+        }
+
+        /// <summary>
+        /// 주인을 설정하고 CleanupSystem에 등록합니다.
+        /// </summary>
+        public void Initialize(ICleanable owner)
+        {
+            Owner = owner;
+
+            if (hurtCollider == null)
+            {
+                hurtCollider = GetComponent<Collider>();
+            }
+
+            if (CleanupSystem.IsInitialized == true && hurtCollider != null)
+            {
+                CleanupSystem.Instance.AddCleanable(hurtCollider, Owner);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (CleanupSystem.IsInitialized == true && hurtCollider != null)
+            {
+                CleanupSystem.Instance.RemoveCleanable(hurtCollider);
+            }
+        }
+    }
+}

@@ -11,8 +11,10 @@ GameObject:
   - component: {fileID: 8294541638608516503}
   - component: {fileID: 5174347787773273536}
   - component: {fileID: 8651037186571121703}
+  - component: {fileID: -224997344717671049}
+  - component: {fileID: 147468027333276901}
   - component: {fileID: 6662488079339856944}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Dust Prefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -91,6 +93,34 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &-224997344717671049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800033491082005030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40573fa4d200eb342af405240b89f5e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.DustBase
+  contaminationType: 0
+  maxDurability: 50
+  cleanEffect: {fileID: 0}
+--- !u!114 &147468027333276901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1800033491082005030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7df1a83c21e19cb49a91d4f0f365d59e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.CleanupHurtBox
+  hurtCollider: {fileID: 6662488079339856944}
 --- !u!64 &6662488079339856944
 MeshCollider:
   m_ObjectHideFlags: 0

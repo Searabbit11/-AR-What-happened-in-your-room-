@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6820753008290740683}
   - component: {fileID: 4812437713364460823}
   - component: {fileID: 5118927366743583386}
+  - component: {fileID: -5084138654719947168}
   - component: {fileID: 1634914823005867266}
   m_Layer: 0
   m_Name: Dust 3
@@ -91,6 +92,21 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &-5084138654719947168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2436324712517574868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40573fa4d200eb342af405240b89f5e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.DustBase
+  contaminationType: 0
+  maxDurability: 25
+  cleanEffect: {fileID: 0}
 --- !u!64 &1634914823005867266
 MeshCollider:
   m_ObjectHideFlags: 0
