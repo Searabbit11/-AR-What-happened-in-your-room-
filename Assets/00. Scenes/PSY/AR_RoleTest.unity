@@ -298,7 +298,6 @@ GameObject:
   - component: {fileID: 613239125}
   - component: {fileID: 613239130}
   - component: {fileID: 613239133}
-  - component: {fileID: 613239134}
   - component: {fileID: 613239132}
   - component: {fileID: 613239131}
   m_Layer: 6
@@ -321,7 +320,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1766357423}
+  - {fileID: 1592774975}
   m_Father: {fileID: 1412256984}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &613239125
@@ -626,30 +625,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 613239123}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b37c78a7faed4860aebe1852792f55fc, type: 3}
+  m_Script: {fileID: 11500000, guid: a3b4d5b41753cce46b5eae3ef739f869, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ARPlayerStatus
-  currentWaterAmount: 0
-  maxWaterAmount: 100
---- !u!114 &613239134
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 613239123}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a88b9b4c89e5c5140b7c628c2151909d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.WaterGun
-  muzzlePoint: {fileID: 1766357423}
-  waterBeamPrefab: {fileID: 8369116964179515067, guid: 7991163288cb15946b0a74466d801d12, type: 3}
-  maxDistance: 20
-  hitLayers:
-    serializedVersion: 2
-    m_Bits: 1
-  beamRadius: 0.5
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ARPlayer
+  userId: User_ZeroDarkMos
+  currentScore: 0
 --- !u!1 &1075000274
 GameObject:
   m_ObjectHideFlags: 0
@@ -1056,6 +1036,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1384398219
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1384398221}
+  - component: {fileID: 1384398220}
+  m_Layer: 0
+  m_Name: CleanupSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1384398220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384398219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4db7332b84a11248a458bd95af9d310, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.CleanupSystem
+  effectData:
+    waterBeamPrefab: {fileID: 8369116964179515067, guid: 7991163288cb15946b0a74466d801d12, type: 3}
+    dustRemoveEffect: {fileID: 0}
+    stubbornRemoveEffect: {fileID: 0}
+    stainRemoveEffect: {fileID: 0}
+    washSound: {fileID: 0}
+    cleanFinishSound: {fileID: 0}
+--- !u!4 &1384398221
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384398219}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -9.90525, y: -12.58317, z: -8.31505}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1384489083
 GameObject:
   m_ObjectHideFlags: 0
@@ -1134,6 +1165,60 @@ Transform:
   - {fileID: 613239124}
   m_Father: {fileID: 1191249014}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1592774974
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1592774975}
+  - component: {fileID: 1592774976}
+  m_Layer: 6
+  m_Name: WaterGun
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1592774975
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592774974}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1766357423}
+  m_Father: {fileID: 613239124}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1592774976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592774974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a88b9b4c89e5c5140b7c628c2151909d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.WaterGun
+  muzzlePoint: {fileID: 1766357423}
+  maxDistance: 20
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 129
+  cleaningPower: 25
+  currentWaterAmount: 100
+  maxWaterAmount: 100
+  consumptionRate: 1
 --- !u!1 &1766357422
 GameObject:
   m_ObjectHideFlags: 0
@@ -1159,11 +1244,11 @@ Transform:
   m_GameObject: {fileID: 1766357422}
   serializedVersion: 2
   m_LocalRotation: {x: -0.04557949, y: -0.13560551, z: -0.017289909, w: 0.9895629}
-  m_LocalPosition: {x: 0.768, y: -0.302, z: 0.726}
+  m_LocalPosition: {x: 0.76799965, y: -0.30200005, z: 0.72599983}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 613239124}
+  m_Father: {fileID: 1592774975}
   m_LocalEulerAnglesHint: {x: -5.445, y: -15.546, z: -1.258}
 --- !u!224 &119093552737421244
 RectTransform:
@@ -2150,3 +2235,4 @@ SceneRoots:
   - {fileID: 4084575035596858187}
   - {fileID: 515831772}
   - {fileID: 544330839}
+  - {fileID: 1384398221}
