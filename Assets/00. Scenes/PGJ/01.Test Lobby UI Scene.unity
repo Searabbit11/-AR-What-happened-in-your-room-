@@ -698,7 +698,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1769640474107220, guid: bab07cb9b7dd01547a4ff71abd4c64b0, type: 3}
       propertyPath: m_Name
-      value: Button_v4
+      value: Game Start
       objectReference: {fileID: 0}
     - target: {fileID: 114068441096236364, guid: bab07cb9b7dd01547a4ff71abd4c64b0, type: 3}
       propertyPath: m_Type
@@ -856,7 +856,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1583958698491404, guid: cc873522638606f41a315c8d304e8230, type: 3}
       propertyPath: m_Name
-      value: Player panel_v1
+      value: Profile
       objectReference: {fileID: 0}
     - target: {fileID: 114540442540095086, guid: cc873522638606f41a315c8d304e8230, type: 3}
       propertyPath: m_Color.a
@@ -3249,6 +3249,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 802750274}
     m_Modifications:
+    - target: {fileID: 1367237792438886, guid: cc867808284c5e54cbe40a7326f71482, type: 3}
+      propertyPath: m_Name
+      value: Stage
+      objectReference: {fileID: 0}
     - target: {fileID: 1944551442103190, guid: cc867808284c5e54cbe40a7326f71482, type: 3}
       propertyPath: m_Name
       value: ScrollView_v1
@@ -4720,7 +4724,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1299500696018882, guid: aac44a5caea55a0458da13a1c9e261b0, type: 3}
       propertyPath: m_Name
-      value: Button_v1
+      value: Ranking Button
       objectReference: {fileID: 0}
     - target: {fileID: 114365273868162222, guid: aac44a5caea55a0458da13a1c9e261b0, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
@@ -10484,7 +10488,7 @@ GameObject:
   - component: {fileID: 2099970472}
   - component: {fileID: 2099970471}
   m_Layer: 5
-  m_Name: UI
+  m_Name: LobbyUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

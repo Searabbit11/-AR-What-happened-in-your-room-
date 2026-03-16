@@ -1,6 +1,11 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Samples/XR Interaction Toolkit/3.3.0/AR Starter Assets/ARDemoSceneAssets/Sprites/Scan Map Ani.anim.meta
 guid: c433094ae384ebc45844e143f89d7687
 NativeFormatImporter:
+========
+guid: 31df21ed88c727b42aa90d434ca2e817
+DefaultImporter:
+>>>>>>>> feature/PSY/B-ARLogic:Assets/00. Scenes/PSY/00_TestLoginScene.unity.meta
   externalObjects: {}
   mainObjectFileID: 7400000
   userData: 
