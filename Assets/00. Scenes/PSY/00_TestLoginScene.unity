@@ -1211,8 +1211,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 803.6, y: 1710.1}
+  m_AnchoredPosition: {x: -0.000030518, y: -0.0075541}
+  m_SizeDelta: {x: 1440, y: 3088}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &484533085459724517
 MonoBehaviour:
@@ -4207,7 +4207,7 @@ GameObject:
   - component: {fileID: 4655792323189335911}
   - component: {fileID: 2859616032868799632}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: LoadingState (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5660,7 +5660,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!222 &2906628929674199726
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11112,7 +11112,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 233.00003, y: -673.7779}
+  m_AnchoredPosition: {x: 553, y: -1371}
   m_SizeDelta: {x: 160, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5516451960434634172
@@ -12289,6 +12289,7 @@ GameObject:
   - component: {fileID: 1663325363749475041}
   - component: {fileID: 3045051407788207726}
   - component: {fileID: 6954728286327663915}
+  - component: {fileID: 6954728286327663916}
   m_Layer: 5
   m_Name: LodingUI
   m_TagString: Untagged
@@ -13521,7 +13522,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &6788215365074913381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13913,6 +13914,26 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &6954728286327663916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6325156640648334947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e30cd391c9f3f90458d27c3945722df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.LoadingUI
+  isPopup: 1
+  isManagedByUIManager: 1
+  stateText: {fileID: 4655792323189335911}
+  tipContentText: {fileID: 6777817087427768088}
+  loadingIcon: {fileID: 7930315040875152270}
+  loadingAnimator: {fileID: 7984183936399494660}
+  targetSceneName: 02_TestLobbyScene
+  loadingDuration: 2
 --- !u!114 &6965224624863083133
 MonoBehaviour:
   m_ObjectHideFlags: 0
