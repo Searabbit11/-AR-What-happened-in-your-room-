@@ -36,43 +36,42 @@ namespace ParkSeyang
         {
             if (contaminationPrefab == null || planeManager == null) return;
 
-            int currentSpawnedCount = 0;
-            var availablePlanes = GetAvailablePlanes();
+            int currentSpawned = 0;
+            var horizontalPlanes = GetHorizontalPlanes();
 
-            if (availablePlanes.Count == 0)
+            if (horizontalPlanes.Count == 0)
             {
-                Debug.LogWarning("[ARObjectSpawner] 생성 가능한 평면을 찾을 수 없어 오염물을 생성할 수 없습니다.");
+                Debug.LogWarning("[ARObjectSpawner] 수평 평면을 찾을 수 없어 오염물을 생성할 수 없습니다.");
                 return;
             }
 
-            while (currentSpawnedCount < spawnCount)
+            while (currentSpawned < spawnCount)
             {
                 // 랜덤하게 평면 선택
-                ARPlane targetPlane = availablePlanes[Random.Range(0, availablePlanes.Count)];
-                Vector3 spawnPosition = GetRandomPositionOnPlane(targetPlane);
+                ARPlane targetPlane = horizontalPlanes[Random.Range(0, horizontalPlanes.Count)];
+                Vector3 spawnPos = GetRandomPositionOnPlane(targetPlane);
 
-                if (spawnPosition != Vector3.zero)
+                if (spawnPos != Vector3.zero)
                 {
-                    SpawnSingleContamination(spawnPosition, targetPlane);
-                    currentSpawnedCount++;
+                    SpawnSingleContamination(spawnPos, targetPlane);
+                    currentSpawned++;
                 }
             }
             
-            Debug.Log($"[ARObjectSpawner] {currentSpawnedCount}개의 오염물 생성이 완료되었습니다.");
+            Debug.Log($"[ARObjectSpawner] {currentSpawned}개의 오염물 생성이 완료되었습니다.");
         }
 
-        private List<ARPlane> GetAvailablePlanes()
+        private List<ARPlane> GetHorizontalPlanes()
         {
-            List<ARPlane> availablePlanes = new List<ARPlane>();
+            List<ARPlane> horizontalPlanes = new List<ARPlane>();
             foreach (var plane in planeManager.trackables)
             {
-                // 수평(바닥) 및 수직(벽) 평면 모두 포함
-                if (plane.alignment == PlaneAlignment.HorizontalUp || plane.alignment == PlaneAlignment.Vertical)
+                if (plane.alignment == PlaneAlignment.HorizontalUp)
                 {
-                    availablePlanes.Add(plane);
+                    horizontalPlanes.Add(plane);
                 }
             }
-            return availablePlanes;
+            return horizontalPlanes;
         }
 
         private Vector3 GetRandomPositionOnPlane(ARPlane plane)
@@ -81,30 +80,18 @@ namespace ParkSeyang
             float randomX = Random.Range(-plane.extents.x * 0.8f, plane.extents.x * 0.8f);
             float randomZ = Random.Range(-plane.extents.y * 0.8f, plane.extents.y * 0.8f);
 
-            Vector3 localPosition = new Vector3(randomX, 0, randomZ);
-            Vector3 worldPosition = plane.transform.TransformPoint(localPosition);
-            worldPosition.y += spawnHeightOffset;
+            Vector3 localPos = new Vector3(randomX, 0, randomZ);
+            Vector3 worldPos = plane.transform.TransformPoint(localPos);
+            worldPos.y += spawnHeightOffset;
 
-            return worldPosition;
+            return worldPos;
         }
 
         private void SpawnSingleContamination(Vector3 position, ARPlane plane)
         {
-            Quaternion spawnRotation;
-
-            // 수평면(바닥)일 경우 눕히고, 수직면(벽)일 경우 원래 상태 유지
-            if (plane.alignment == PlaneAlignment.HorizontalUp)
-            {
-                // 바닥에 눕히기 위해 X축으로만 90도 회전
-                spawnRotation = Quaternion.Euler(90f, 0f, 0f);
-            }
-            else
-            {
-                // 벽면일 경우 프리팹의 원래 상태(수직) 유지
-                spawnRotation = Quaternion.identity;
-            }
-
-            GameObject spawnedObject = Instantiate(contaminationPrefab, position, spawnRotation);
+            // Quad 메쉬가 바닥에 눕도록 X축으로 90도 회전시킵니다.
+            Quaternion spawnRotation = Quaternion.Euler(90f, Random.Range(0f, 360f), 0f);
+            GameObject obj = Instantiate(contaminationPrefab, position, spawnRotation);
 
             // AR Anchor를 추가하여 현실 공간 좌표에 고정
             if (anchorManager != null)
@@ -112,18 +99,18 @@ namespace ParkSeyang
                 ARAnchor anchor = anchorManager.AttachAnchor(plane, new Pose(position, spawnRotation));
                 if (anchor != null)
                 {
-                    spawnedObject.transform.parent = anchor.transform;
+                    obj.transform.parent = anchor.transform;
                 }
             }
 
-            spawnedObjects.Add(spawnedObject);
+            spawnedObjects.Add(obj);
         }
 
         public void ClearAllSpawnedObjects()
         {
-            foreach (var spawnedObject in spawnedObjects)
+            foreach (var obj in spawnedObjects)
             {
-                if (spawnedObject != null) Destroy(spawnedObject);
+                if (obj != null) Destroy(obj);
             }
             spawnedObjects.Clear();
         }
