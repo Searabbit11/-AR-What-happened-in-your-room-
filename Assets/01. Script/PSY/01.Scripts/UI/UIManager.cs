@@ -7,6 +7,10 @@ using UnityEngine.InputSystem;
 
 namespace ParkSeyang
 {
+    /// <summary>
+    /// 모든 UI의 생명주기와 표시 상태를 중앙에서 관리하는 매니저입니다.
+    /// ZeroDarkMos 님의 기획에 따라 단일 캔버스 내의 UI들을 씬 전환 시 제어합니다.
+    /// </summary>
     public class UIManager : SingletonBase<UIManager>
     {
         private Dictionary<UIType, BaseUI> uiDictionary = new Dictionary<UIType, BaseUI>();
@@ -16,11 +20,9 @@ namespace ParkSeyang
 
         public void RegisterUI(BaseUI baseUI)
         {
-            if (baseUI == null)
-            {
-                return;
-            }
+            if (baseUI == null) return;
 
+            // 중복 등록 방지 (DontDestroyOnLoad 씬에 있는 UI 우선)
             if (uiDictionary.TryGetValue(baseUI.UIType, out var existingUI) == true)
             {
                 if (existingUI != null && existingUI.gameObject.scene.name == "DontDestroyOnLoad")
@@ -37,64 +39,56 @@ namespace ParkSeyang
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => OnInitialize();
 
-      //  protected override void OnInitialize()
-      //  {
-      //      string sceneName = SceneManager.GetActiveScene().name;
-      //      bool isTitleScene = sceneName.Contains("Start") == true || sceneName.Contains("Title") == true;
-      //      bool isCurrentlyLoading = (GameSceneManager.Instance != null && GameSceneManager.Instance.IsLevelLoading == true);
-//
-      //      isUIManagementEnabled = (isTitleScene == false && isCurrentlyLoading == false);
-//
-      //      CleanUpEventSystems();
-      //      UpdateCanvasHierarchy();
-      //      InitializeUIStates(isTitleScene, isCurrentlyLoading);
-//
-      //      if (isTitleScene == true)
-      //      {
-      //          // AR 환경에서도 타이틀에서는 시간을 정상적으로 흐르게 합니다.
-      //          Time.timeScale = 1f;
-      //      }
-      //      else if (isCurrentlyLoading == false)
-      //      {
-      //          RefreshUIState();
-      //      }
-      //  }
+        protected override void OnInitialize()
+        {
+            string sceneName = SceneManager.GetActiveScene().name;
+            
+            // [기획 반영] 현재 씬 타입 판정
+            bool isTitleScene = sceneName.Contains("Login") == true || sceneName.Contains("Title") == true;
+            bool isGameScene = sceneName.Contains("Game") == true || sceneName.Contains("Main") == true;
+            bool isCurrentlyLoading = (GameSceneManager.Instance != null && GameSceneManager.Instance.IsLevelLoading == true);
+
+            isUIManagementEnabled = (isCurrentlyLoading == false);
+
+            // 1. 시스템 정리
+            CleanUpEventSystems();
+            UpdateCanvasHierarchy();
+            
+            // 2. 씬에 따른 초기 UI 상태 설정
+            InitializeUIStates(isTitleScene, isGameScene, isCurrentlyLoading);
+
+            if (isCurrentlyLoading == false)
+            {
+                RefreshUIState();
+            }
+        }
 
         private void CleanUpEventSystems()
         {
             var allEventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             EventSystem primaryES = null;
 
-            foreach (var eventSystem in allEventSystems)
+            foreach (var es in allEventSystems)
             {
-                if (eventSystem.gameObject.scene.name == "DontDestroyOnLoad")
+                if (es.gameObject.scene.name == "DontDestroyOnLoad")
                 {
-                    if (primaryES == null)
-                    {
-                        primaryES = eventSystem;
-                    }
-                    else
-                    {
-                        DestroyImmediate(eventSystem.gameObject);
-                    }
+                    if (primaryES == null) primaryES = es;
+                    else DestroyImmediate(es.gameObject);
                 }
             }
 
-            foreach (var eventSystem in allEventSystems)
+            foreach (var es in allEventSystems)
             {
-                if (eventSystem == null || eventSystem.gameObject.scene.name == "DontDestroyOnLoad")
-                {
-                    continue;
-                }
+                if (es == null || es.gameObject.scene.name == "DontDestroyOnLoad") continue;
 
                 if (primaryES == null)
                 {
-                    primaryES = eventSystem;
-                    DontDestroyOnLoad(eventSystem.gameObject);
+                    primaryES = es;
+                    DontDestroyOnLoad(es.gameObject);
                 }
                 else
                 {
-                    DestroyImmediate(eventSystem.gameObject);
+                    DestroyImmediate(es.gameObject);
                 }
             }
 
@@ -108,149 +102,76 @@ namespace ParkSeyang
         private void UpdateCanvasHierarchy()
         {
             BaseUI[] allUIs = Object.FindObjectsByType<BaseUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            uiDictionary.Clear();
-
+            
+            // 현재 활성화된 씬의 UI들을 장부에 등록하거나 정리
             foreach (var uiBase in allUIs)
             {
-                if (uiBase == null)
-                {
-                    continue;
-                }
-
-                Transform rootTransform = uiBase.transform;
-                while (rootTransform.parent != null)
-                {
-                    rootTransform = rootTransform.parent;
-                }
-
-                if (rootTransform.gameObject.scene.name == "DontDestroyOnLoad")
-                {
-                    uiDictionary[uiBase.UIType] = uiBase;
-                }
+                if (uiBase == null) continue;
+                RegisterUI(uiBase);
             }
 
+            // [기획 반영] 최상위 부모(Canvas)를 찾아 DontDestroyOnLoad 적용
             var newRoots = allUIs
-                .Where(uiBase => uiBase != null && uiBase.gameObject.scene.name != "DontDestroyOnLoad")
-                .Select(uiBase =>
+                .Where(ui => ui != null && ui.gameObject.scene.name != "DontDestroyOnLoad")
+                .Select(ui =>
                 {
-                    Transform currentTransform = uiBase.transform;
-                    while (currentTransform.parent != null)
-                    {
-                        currentTransform = currentTransform.parent;
-                    }
-                    return currentTransform.gameObject;
+                    Transform root = ui.transform;
+                    while (root.parent != null) root = root.parent;
+                    return root.gameObject;
                 })
                 .Distinct()
                 .ToList();
 
-            foreach (var rootGameObject in newRoots)
+            foreach (var root in newRoots)
             {
-                var componentsInRoot = rootGameObject.GetComponentsInChildren<BaseUI>(true);
-                bool isDuplicate = componentsInRoot.Any(uiComponent => uiDictionary.ContainsKey(uiComponent.UIType));
-
-                if (isDuplicate == true)
-                {
-                    DestroyImmediate(rootGameObject);
-                }
-                else
-                {
-                    DontDestroyOnLoad(rootGameObject);
-                    foreach (var uiComponent in componentsInRoot)
-                    {
-                        uiDictionary[uiComponent.UIType] = uiComponent;
-                    }
-                }
+                DontDestroyOnLoad(root);
             }
         }
 
-        private void InitializeUIStates(bool isTitleScene, bool isCurrentlyLoading)
+        private void InitializeUIStates(bool isTitleScene, bool isGameScene, bool isCurrentlyLoading)
         {
-            var uiInstanceList = uiDictionary.Values.ToList();
-            foreach (var uiInstance in uiInstanceList)
+            foreach (var ui in uiDictionary.Values)
             {
-                if (uiInstance == null)
+                if (ui == null) continue;
+
+                // 로딩 중일 때 로딩 UI만 표시
+                if (ui.UIType == UIType.Loading)
                 {
+                    if (isCurrentlyLoading == true) ui.Open();
+                    else ui.Close();
                     continue;
                 }
 
-                if (uiInstance.UIType == UIType.Title)
+                if (isTitleScene == true)
                 {
-                    if (isTitleScene == true)
-                    {
-                        uiInstance.Open();
-                    }
-                    else
-                    {
-                        uiInstance.Close();
-                    }
+                    // 로그인/타이틀 씬에서는 TitleUI 우선 (LoginUI는 버튼 클릭 시 활성화됨)
+                    if (ui.UIType == UIType.Title) ui.Open();
+                    else ui.Close();
                 }
-                else if (uiInstance.UIType == UIType.Loading)
+                else if (isGameScene == true)
                 {
-                    if (isCurrentlyLoading == true)
-                    {
-                        uiInstance.Open();
-                    }
-                    else
-                    {
-                        uiInstance.Close();
-                    }
+                    // 인게임에서는 HUD와 스캔 UI 표시
+                    if (ui.UIType == UIType.HUD || ui.UIType == UIType.ARPlaneScan) ui.Open();
+                    else ui.Close();
                 }
                 else
                 {
-                    if (isTitleScene == true)
-                    {
-                        uiInstance.Close();
-                    }
-                    else
-                    {
-                        if (uiInstance.IsPopup == false)
-                        {
-                            uiInstance.Open();
-                        }
-                        else
-                        {
-                            uiInstance.Close();
-                        }
-                    }
+                    // 기본값: 팝업이 아닌 것만 오픈
+                    if (ui.IsPopup == false) ui.Open();
+                    else ui.Close();
                 }
             }
         }
 
         private void Update()
         {
-            if (isUIManagementEnabled == false)
-            {
-                return;
-            }
+            if (isUIManagementEnabled == false) return;
 
             var keyboard = Keyboard.current;
-            if (keyboard != null)
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame == true)
             {
-                // ESC 키 또는 안드로이드 뒤로가기 버튼 대응
-                if (keyboard.escapeKey.wasPressedThisFrame == true)
-                {
-                    if (IsPopupOpen == true)
-                    {
-                        CloseAllPopup();
-                    }
-                    else
-                    {
-                        ToggleUI(UIType.Menu);
-                    }
-                }
-
-#if UNITY_EDITOR
-                // 에디터 테스트를 위한 단축키
-                if (keyboard.kKey.wasPressedThisFrame == true)
-                {
-                    ToggleUI(UIType.Skill);
-                }
-
-                if (keyboard.iKey.wasPressedThisFrame == true)
-                {
-                    ToggleUI(UIType.Inventory);
-                }
-#endif
+                if (IsPopupOpen == true) CloseAllPopup();
+                else ToggleUI(UIType.Menu);
             }
 
             UpdateGlobalState();
@@ -258,18 +179,12 @@ namespace ParkSeyang
 
         private void UpdateGlobalState()
         {
-            if (isUIManagementEnabled == false)
-            {
-                return;
-            }
+            if (isUIManagementEnabled == false) return;
 
-            // ToList() 호출을 제거하여 매 프레임 GC 할당을 방지합니다.
-            bool anyActualPopupActive = uiDictionary.Values.Any(uiInstance => uiInstance != null && uiInstance.IsPopup == true && uiInstance.gameObject.activeSelf == true);
+            bool anyPopupActive = uiDictionary.Values.Any(ui => ui != null && ui.IsPopup == true && ui.gameObject.activeSelf == true);
+            IsPopupOpen = anyPopupActive;
 
-            IsPopupOpen = anyActualPopupActive;
-
-            // AR 환경에서는 팝업 시 시간 정지 여부를 신중히 결정해야 합니다.
-            // 일단은 샘플의 로직(시간 정지)을 따르되, AR 카메라가 멈추지 않도록 설계되었습니다.
+            // 팝업이 열려 있으면 게임 일시정지 (AR 환경에 따라 조정 가능)
             Time.timeScale = IsPopupOpen ? 0f : 1f;
         }
 
@@ -277,39 +192,24 @@ namespace ParkSeyang
 
         public void ToggleUI(UIType uiType)
         {
-            if (uiDictionary.TryGetValue(uiType, out BaseUI targetUI) == false)
-            {
-                return;
-            }
+            if (uiDictionary.TryGetValue(uiType, out BaseUI targetUI) == false) return;
 
-            if (targetUI.gameObject.activeSelf == true)
-            {
-                SetUIActive(uiType, false);
-            }
+            if (targetUI.gameObject.activeSelf == true) SetUIActive(uiType, false);
             else
             {
                 CloseAllPopup();
                 SetUIActive(uiType, true);
-
-                if (uiType == UIType.Inventory)
-                {
-                    SetUIActive(UIType.Equip, true);
-                    SetUIActive(UIType.Stat, true);
-                }
             }
             RefreshUIState();
         }
 
         public void CloseAllPopup()
         {
-            var activePopups = uiDictionary.Values.ToList()
-                .Where(uiInstance => uiInstance != null && uiInstance.IsPopup == true && uiInstance.gameObject.activeSelf == true)
+            var activePopups = uiDictionary.Values
+                .Where(ui => ui != null && ui.IsPopup == true && ui.gameObject.activeSelf == true)
                 .ToList();
 
-            foreach (var popupUI in activePopups)
-            {
-                SetUIActive(popupUI.UIType, false);
-            }
+            foreach (var popup in activePopups) SetUIActive(popup.UIType, false);
             RefreshUIState();
         }
 
@@ -317,75 +217,15 @@ namespace ParkSeyang
         {
             if (uiDictionary.TryGetValue(type, out var targetUI) == true)
             {
-                if (isActive == true)
-                {
-                    targetUI.Open();
-                }
-                else if (targetUI.gameObject.activeSelf == true)
-                {
-                    targetUI.Close();
-
-                    if (type == UIType.Inventory)
-                    {
-                        SetUIActive(UIType.Equip, false);
-                        SetUIActive(UIType.Stat, false);
-                    }
-                }
+                if (isActive == true) targetUI.Open();
+                else targetUI.Close();
             }
         }
 
         public void SetAllInGameUIActive(bool isActive)
         {
             isUIManagementEnabled = isActive;
-
-            string sceneName = SceneManager.GetActiveScene().name;
-            bool isTitleScene = sceneName.Contains("Start") == true || sceneName.Contains("Title") == true;
-           // bool isCurrentlyLoading = (GameSceneManager.Instance != null && GameSceneManager.Instance.IsLevelLoading == true);
-
-            var uiInstanceList = uiDictionary.Values.ToList();
-
-            foreach (var uiInstance in uiInstanceList)
-            {
-                if (uiInstance == null)
-                {
-                    continue;
-                }
-
-                if (isActive == true)
-                {
-                    if (uiInstance.UIType == UIType.Title)
-                    {
-                        uiInstance.Close();
-                    }
-                    else if (uiInstance.IsPopup == false)
-                    {
-                        uiInstance.Open();
-                    }
-                }
-                else
-                {
-                   // bool isLoadingUI = (uiInstance.UIType == UIType.Loading && isCurrentlyLoading == true);
-                    bool shouldShowTitle = (isTitleScene == true && uiInstance.UIType == UIType.Title);
-
-                  //  if (shouldShowTitle == true || isLoadingUI == true)
-                    {
-                        uiInstance.Open();
-                    }
-                 //   else
-                    {
-                        uiInstance.Close();
-                    }
-                }
-            }
-
-            if (isActive == true)
-            {
-                RefreshUIState();
-            }
-            else
-            {
-                Time.timeScale = 1f;
-            }
+            OnInitialize(); // 상태 재정렬
         }
     }
 }

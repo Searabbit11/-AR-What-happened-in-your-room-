@@ -5,7 +5,7 @@ namespace ParkSeyang
 {
     /// <summary>
     /// 플레이어의 물총 기능을 담당하는 클래스입니다.
-    /// 물의 수량(WaterAmount) 관리와 Raycast 로직을 수행합니다.
+    /// 물의 수량 관리(GameStatusController 위임)와 Raycast 로직을 수행합니다.
     /// </summary>
     public class WaterGun : MonoBehaviour
     {
@@ -15,12 +15,12 @@ namespace ParkSeyang
         [SerializeField] private LayerMask hitLayers;
 
         [Header("Cleaning Settings")]
-        [SerializeField] private float cleaningPower = 1.0f; // 프레임당 세척력
+        [SerializeField] private float cleaningPower = 1.0f; 
 
         [Header("Water Settings")]
-        [SerializeField] private float currentWaterAmount = 100f; // 현재 물의 양
-        [SerializeField] private float maxWaterAmount = 100f;    // 최대 물 수용량
-        [SerializeField] private float consumptionRate = 10f;    // 초당 물 소모량
+        [SerializeField] private float currentWaterAmount = 100f; 
+        [SerializeField] private float maxWaterAmount = 100f;    
+        [SerializeField] private float consumptionRate = 10f;    
 
         private ICleanAgent owner;         
         private Transform targetPoint;     
@@ -34,24 +34,26 @@ namespace ParkSeyang
 
         private void Update()
         {
-            // 입력 처리
             if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
                 ToggleSpray();
             }
 
-            // 발사 중 로직
             if (isSpraying == true)
             {
-                // 물이 다 떨어지면 자동 중단
                 if (currentWaterAmount <= 0)
                 {
+                    currentWaterAmount = 0;
+                    SyncWaterToHub();
                     StopSpraying();
                     return;
                 }
 
-                // 물 소모 및 타겟 갱신
                 currentWaterAmount -= consumptionRate * Time.deltaTime;
+                
+                // [정보 허브 연동] 실시간 동기화
+                SyncWaterToHub();
+                
                 UpdateTargetPosition();
             }
         }
@@ -64,13 +66,26 @@ namespace ParkSeyang
             GameObject dummy = new GameObject("WaterBeam_TargetPoint");
             targetPoint = dummy.transform;
             targetPoint.SetParent(mainCameraTransform);
+
+            SyncWaterToHub();
+        }
+
+        public void FillWater(float amount)
+        {
+            currentWaterAmount = Mathf.Min(currentWaterAmount + amount, maxWaterAmount);
+            SyncWaterToHub();
         }
 
         /// <summary>
-        /// 물을 충전합니다. (WaterTank에서 호출)
+        /// [정보 허브 연동] 현재 물의 양을 GameStatusController에 보고합니다.
         /// </summary>
-        public void FillWater(float amount) =>
-            currentWaterAmount = Mathf.Min(currentWaterAmount + amount, maxWaterAmount);
+        private void SyncWaterToHub()
+        {
+            if (GameStatusController.IsInitialized == true)
+            {
+                GameStatusController.Instance.UpdateWater(currentWaterAmount);
+            }
+        }
 
         private void UpdateTargetPosition()
         {
@@ -102,7 +117,6 @@ namespace ParkSeyang
 
         public void ToggleSpray()
         {
-            // 물이 없으면 발사 불가
             if (isSpraying == false && currentWaterAmount <= 0) return;
 
             if (isSpraying == false) StartSpraying();
@@ -124,7 +138,5 @@ namespace ParkSeyang
                 CleanupSystem.Instance.StopSpraying(owner);
             }
         }
-
-        public bool IsSpraying => isSpraying;
     }
 }

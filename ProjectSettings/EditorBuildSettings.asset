@@ -6,11 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/00. Scenes/SampleScene.unity
-    guid: 4755b35b590504809a7525fd2109c2e2
+    path: Assets/00. Scenes/PSY/00_TestLoginScene.unity
+    guid: 31df21ed88c727b42aa90d434ca2e817
   - enabled: 1
-    path: Assets/00. Scenes/JSH/00.Test.unity
-    guid: b99e64ea38690eb418cedfe97e6d5116
+    path: Assets/00. Scenes/PSY/01_TestLoadingScene.unity
+    guid: 9ffca901721c42342b6d2573c9bb3f92
+  - enabled: 1
+    path: Assets/00. Scenes/PSY/02_TestLobbyScene.unity
+    guid: a3d5be9f80d7f3342b5bd86f3e8a3b16
+  - enabled: 1
+    path: Assets/00. Scenes/PSY/03_TestGameScene.unity
+    guid: 882a9a39a0439af42919a33046cba4fa
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 6ee72d15cf39dd748a13eac57397b9af, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 0465d33c6aee55f44b0237db8b0e0259, type: 2}
