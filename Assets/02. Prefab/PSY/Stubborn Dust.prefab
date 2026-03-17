@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 147468027333276901}
   - component: {fileID: 6662488079339856944}
   m_Layer: 7
-  m_Name: Dust Prefab
+  m_Name: Stubborn Dust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69,7 +69,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a89d755785d1e564a922d2465c0ad284, type: 2}
+  - {fileID: 2100000, guid: 85107e16c392a2548a00b053e75d8384, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -105,8 +105,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40573fa4d200eb342af405240b89f5e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.DustBase
-  contaminationType: 0
-  maxDurability: 50
+  contaminationType: 1
+  maxDurability: 75
   cleanEffect: {fileID: 0}
 --- !u!114 &147468027333276901
 MonoBehaviour:

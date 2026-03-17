@@ -82,6 +82,7 @@ namespace ParkSeyang
 
         private void OnStartSpraying(ICleanAgent agent, Transform muzzle, Transform target)
         {
+            if (agent == null || muzzle == null || target == null) return;
             if (effectData == null || effectData.waterBeamPrefab == null) return;
 
             if (beamInstances.ContainsKey(agent))
