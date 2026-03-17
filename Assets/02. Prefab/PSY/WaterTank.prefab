@@ -101,10 +101,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 8405442034993666821}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2641c76fde6c41219d3dd20b6f54c282, type: 3}
+  m_Script: {fileID: 11500000, guid: ccacf79206177f74a85e35795510df5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.WaterTank
-  chargeSpeed: 2
+  chargeSpeed: 20
 --- !u!135 &4525268692233058308
 SphereCollider:
   m_ObjectHideFlags: 0
