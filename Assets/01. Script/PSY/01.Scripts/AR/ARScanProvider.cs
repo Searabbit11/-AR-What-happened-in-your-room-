@@ -198,7 +198,13 @@ namespace ParkSeyang
                     foreach (var otherPlane in planeList)
                     {
                         if (visitedPlaneIds.Contains(otherPlane.trackableId)) continue;
+                        
+                        // [수정] 평면 타입(수평/수직)뿐만 아니라, 실제 바라보는 방향(Normal)이 유사한지 확인
                         if (IsHorizontal(targetPlane) != IsHorizontal(otherPlane)) continue;
+                        
+                        // 노멀 방향이 90도 이상 차이나면(Dot < 0.9) 다른 그룹으로 분류 (ㄱ자 벽면 합침 방지)
+                        float dot = Vector3.Dot(targetPlane.transform.up, otherPlane.transform.up);
+                        if (dot < 0.9f) continue;
 
                         if (expandedBounds.Intersects(boundsDataMap[otherPlane.trackableId]))
                         {

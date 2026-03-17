@@ -4,33 +4,63 @@ using UnityEngine.SceneManagement;
 
 namespace ParkSeyang
 {
+    /// <summary>
+    /// 프로젝트의 모든 씬 전환을 관리하는 중앙 매니저입니다.
+    /// 문자열 오타 방지를 위해 Enum 기반의 전환 시스템을 제공합니다.
+    /// </summary>
+    public enum SceneType
+    {
+        Login = 0,    // 00_TestLoginScene
+        Loading = 1,  // 01_TestLoadingScene
+        Lobby = 2,    // 02_TestLobbyScene
+        Game = 3      // 03_TestGameScene
+    }
+
     public class GameSceneManager : SingletonBase<GameSceneManager>
     {
         public bool IsLevelLoading { get; private set; }
 
-        public void LoadScene(string sceneName)
-        {
-            if (IsLevelLoading == true)
-            {
-                return;
-            }
+        // 씬 이름 정의 (빌드 세팅과 일치해야 함)
+        private const string SCENE_LOGIN = "00_TestLoginScene";
+        private const string SCENE_LOADING = "01_TestLoadingScene";
+        private const string SCENE_LOBBY = "02_TestLobbyScene";
+        private const string SCENE_GAME = "03_TestGameScene";
 
-            StartCoroutine(LoadSceneRoutine(sceneName));
+        /// <summary>
+        /// 특정 씬 타입으로 이동합니다.
+        /// </summary>
+        public void LoadScene(SceneType type)
+        {
+            string targetName = GetSceneName(type);
+            if (string.IsNullOrEmpty(targetName) == true || IsLevelLoading == true) return;
+
+            StartCoroutine(RoutineLoadScene(targetName));
         }
 
-        private IEnumerator LoadSceneRoutine(string sceneName)
+        private string GetSceneName(SceneType type) => type switch
+        {
+            SceneType.Login => SCENE_LOGIN,
+            SceneType.Loading => SCENE_LOADING,
+            SceneType.Lobby => SCENE_LOBBY,
+            SceneType.Game => SCENE_GAME,
+            _ => string.Empty
+        };
+
+        private IEnumerator RoutineLoadScene(string sceneName)
         {
             IsLevelLoading = true;
 
-            // 로드 시작 시 로딩 UI 활성화 및 다른 UI 비활성화 유도
+            // [핵심] 로드 시작 시 UI 상태 정리 (UIManager 연동)
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetAllInGameUIActive(false);
             }
 
-            AsyncOperation asyncOperation = SceneManager.LoadSceneAsync(sceneName);
-            
-            while (asyncOperation.isDone == false)
+            // 비동기 씬 로드 시작
+            AsyncOperation asyncOp = SceneManager.LoadSceneAsync(sceneName);
+
+            // 로드가 완료될 때까지 대기
+            while (asyncOp.isDone == false)
             {
                 yield return null;
             }
@@ -42,8 +72,14 @@ namespace ParkSeyang
             {
                 UIManager.Instance.SetAllInGameUIActive(true);
             }
+
+            Debug.Log($"[GameSceneManager] Successfully loaded scene: {sceneName}");
         }
 
-        public string GetCurrentSceneName() => SceneManager.GetActiveScene().name;
+        // 편의를 위한 래퍼 메서드들
+        public void ToLogin() => LoadScene(SceneType.Login);
+        public void ToLoading() => LoadScene(SceneType.Loading);
+        public void ToLobby() => LoadScene(SceneType.Lobby);
+        public void ToGame() => LoadScene(SceneType.Game);
     }
 }

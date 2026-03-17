@@ -30,16 +30,14 @@ namespace ParkSeyang
         /// </summary>
         private void OnStartButtonClicked()
         {
-            // 1. 로그인 UI 활성화 (UIManager의 중앙 통제 활용)
-            if (UIManager.IsInitialized == true)
+            // [리팩토링] 중앙 매니저를 통해 상태를 전환하여 일관성을 유지합니다.
+            if (UIManager.Instance != null)
             {
+                UIManager.Instance.SetUIActive(UIType.Title, false);
                 UIManager.Instance.SetUIActive(UIType.Login, true);
             }
-
-            // 2. 타이틀 화면 종료
-            Close();
             
-            Debug.Log("[TitleUI] Start Button Clicked. Moving to Login.");
+            Debug.Log("[TitleUI] Start Button Clicked. Moving to Login via UIManager.");
         }
     }
 }
