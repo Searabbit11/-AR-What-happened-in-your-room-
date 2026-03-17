@@ -61,7 +61,18 @@ namespace ParkSeyang
         private void InitializeWaterGun()
         {
             mainCameraTransform = Camera.main.transform;
+            
+            // [보강] 부모뿐만 아니라 자신에게서도 ICleanAgent를 찾습니다.
             owner = GetComponentInParent<ICleanAgent>();
+            if (owner == null)
+            {
+                owner = GetComponent<ICleanAgent>();
+            }
+
+            if (owner == null)
+            {
+                Debug.LogError($"[WaterGun Error] {gameObject.name} 또는 그 부모에서 ICleanAgent를 찾을 수 없습니다. XR Origin의 Player 오브젝트에 ICleanAgent를 상속받은 컴포넌트를 추가해주세요.");
+            }
 
             GameObject dummy = new GameObject("WaterBeam_TargetPoint");
             targetPoint = dummy.transform;

@@ -1,8 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
-
 namespace ParkSeyang
 {
     /// <summary>
@@ -10,55 +10,133 @@ namespace ParkSeyang
     /// </summary>
     public class ARObjectSpawner : MonoBehaviour
     {
+        public const float DEFAULT_GAME_DURATION = 150.0f; // 2분 30초
+
+        [System.Serializable]
+        public struct DifficultyPrefabEntry
+        {
+            public DifficultyLevel difficulty;
+            public GameObject prefab;
+        }
+
         [Header("스캔 데이터 참조")]
         [SerializeField] private ARScanProvider scanProvider;
         [SerializeField] private ARPlaneManager planeManager;
         [SerializeField] private ARAnchorManager anchorManager;
 
-        [Header("오염물 설정")]
-        [SerializeField] private GameObject contaminationPrefab;
-        [SerializeField] private int spawnCount = 5;
-        [SerializeField] private float spawnHeightOffset = 0.05f; // 바닥에서 살짝 띄워서 생성
+        [Header("오염물 설정 (난이도별 매핑)")]
+        [SerializeField] private List<DifficultyPrefabEntry> difficultyPrefabs = new List<DifficultyPrefabEntry>();
+        
+        [SerializeField] private int initialSpawnCount = 5;
+        [SerializeField] private float spawnInterval = 3.0f; 
+        [SerializeField] private float spawnHeightOffset = 0.05f;
 
+        private Dictionary<DifficultyLevel, GameObject> prefabCache = new Dictionary<DifficultyLevel, GameObject>();
         private List<GameObject> spawnedObjects = new List<GameObject>();
+        private Coroutine spawnCoroutine;
 
         private void Awake()
         {
+            InitializePrefabCache();
+
             if (scanProvider == null) Debug.LogError("[ARObjectSpawner] scanProvider가 할당되지 않았습니다.");
             if (planeManager == null) Debug.LogError("[ARObjectSpawner] planeManager가 할당되지 않았습니다.");
             if (anchorManager == null) Debug.LogError("[ARObjectSpawner] anchorManager가 할당되지 않았습니다.");
         }
 
+        private void InitializePrefabCache()
+        {
+            prefabCache.Clear();
+            foreach (var entry in difficultyPrefabs)
+            {
+                if (entry.prefab != null && prefabCache.ContainsKey(entry.difficulty) == false)
+                {
+                    prefabCache.Add(entry.difficulty, entry.prefab);
+                }
+            }
+        }
+
         /// <summary>
-        /// 지형 스캔이 완료된 후 호출되어 오염물을 생성합니다.
+        /// 지형 스캔이 완료된 후 호출되어 오염물 생성을 시작합니다.
         /// </summary>
         public void SpawnContaminations()
         {
-            if (contaminationPrefab == null || planeManager == null) return;
+            if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
+            spawnCoroutine = StartCoroutine(RoutineSpawnProcess());
+        }
 
-            int currentSpawned = 0;
-            var availablePlanes = GetAvailablePlanes();
+        private IEnumerator RoutineSpawnProcess()
+        {
+            GameObject targetPrefab = GetPrefabByDifficulty();
+            if (targetPrefab == null) yield break;
 
-            if (availablePlanes.Count == 0)
+            // [최적화] WaitForSeconds 캐싱하여 GC 발생 억제
+            var wait = new WaitForSeconds(spawnInterval);
+
+            // 1. 초기 스폰
+            SpawnBatch(targetPrefab, initialSpawnCount);
+
+            // 2. 주기적 추가 스폰 (게임 타이머가 0보다 클 때만 작동)
+            while (GameStatusController.Instance.GameTimer > 0)
             {
-                Debug.LogWarning("[ARObjectSpawner] 생성 가능한 평면을 찾을 수 없어 오염물을 생성할 수 없습니다.");
-                return;
+                yield return wait;
+
+                // 대기 후 한 번 더 체크 (대기 중에 게임이 끝났을 수 있음)
+                if (GameStatusController.Instance.GameTimer <= 0)
+                {
+                    break;
+                }
+
+                SpawnBatch(targetPrefab, 1);
             }
+        }
 
-            while (currentSpawned < spawnCount)
+        private void SpawnBatch(GameObject targetPrefab, int count)
+        {
+            if (planeManager == null) return;
+
+            var availablePlanes = GetAvailablePlanes();
+            if (availablePlanes.Count == 0) return;
+
+            for (int i = 0; i < count; i++)
             {
-                // 랜덤하게 평면 선택
                 ARPlane targetPlane = availablePlanes[Random.Range(0, availablePlanes.Count)];
                 Vector3 spawnPos = GetRandomPositionOnPlane(targetPlane);
 
                 if (spawnPos != Vector3.zero)
                 {
-                    SpawnSingleContamination(spawnPos, targetPlane);
-                    currentSpawned++;
+                    SpawnSingleContamination(targetPrefab, spawnPos, targetPlane);
                 }
             }
+        }
+
+        /// <summary>
+        /// 게임 종료 시 호출되어 스폰을 중지하고 모든 오브젝트를 제거합니다.
+        /// </summary>
+        public void StopSpawningAndClear()
+        {
+            if (spawnCoroutine != null)
+            {
+                StopCoroutine(spawnCoroutine);
+                spawnCoroutine = null;
+            }
+
+            ClearAllSpawnedObjects();
+            Debug.Log("[ARObjectSpawner] Spawning stopped and all objects cleared.");
+        }
+
+        private GameObject GetPrefabByDifficulty()
+        {
+            if (GameStatusController.Instance == null) return null;
+
+            DifficultyLevel currentLevel = GameStatusController.Instance.SelectedDifficulty;
             
-            Debug.Log($"[ARObjectSpawner] {currentSpawned}개의 오염물 생성이 완료되었습니다.");
+            if (prefabCache.TryGetValue(currentLevel, out GameObject prefab) == true)
+            {
+                return prefab;
+            }
+
+            return null;
         }
 
         private List<ARPlane> GetAvailablePlanes()
@@ -91,7 +169,7 @@ namespace ParkSeyang
             return worldPos;
         }
 
-        private void SpawnSingleContamination(Vector3 position, ARPlane plane)
+        private void SpawnSingleContamination(GameObject prefab, Vector3 position, ARPlane plane)
         {
             // [핵심] 평면의 노멀 방향에 따라 회전값을 결정합니다.
             Quaternion spawnRotation;
@@ -108,7 +186,7 @@ namespace ParkSeyang
                 spawnRotation = Quaternion.LookRotation(normal, Vector3.forward);
             }
 
-            GameObject obj = Instantiate(contaminationPrefab, position, spawnRotation);
+            GameObject obj = Instantiate(prefab, position, spawnRotation);
 
             // AR Anchor를 추가하여 현실 공간 좌표에 고정
             if (anchorManager != null)

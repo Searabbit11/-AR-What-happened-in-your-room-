@@ -16,12 +16,6 @@ namespace ParkSeyang
         [Header("UI 요소")]
         [SerializeField] private TMP_Text progressValueText;
         [SerializeField] private TMP_Text guideInstructionText;
-        [SerializeField] private Button scanCompleteButton;
-        
-        [Header("카운트다운 설정")]
-        [SerializeField] private CanvasGroup countdownGroup;
-        [SerializeField] private TMP_Text countdownText;
-        [SerializeField] private float countdownDuration = 5f;
 
         private bool isScanFinished = false;
         private const float PercentageMultiplier = 100.0f;
@@ -30,21 +24,22 @@ namespace ParkSeyang
         protected override void Awake()
         {
             base.Awake();
-            if (scanCompleteButton != null)
-            {
-                scanCompleteButton.gameObject.SetActive(false);
-                scanCompleteButton.onClick.AddListener(OnScanCompleteButtonClicked);
-            }
 
-            if (countdownGroup != null)
+            // [추가] 인스펙터 참조가 비어있을 경우 씬에서 직접 찾습니다.
+            if (scanProvider == null)
             {
-                countdownGroup.alpha = 0f;
-                countdownGroup.gameObject.SetActive(false);
+                scanProvider = Object.FindAnyObjectByType<ARScanProvider>();
             }
         }
 
         private void OnEnable()
         {
+            // [보강] 영속 UI의 경우 씬 전환 시 scanProvider가 null일 수 있으므로 다시 체크합니다.
+            if (scanProvider == null)
+            {
+                scanProvider = Object.FindAnyObjectByType<ARScanProvider>();
+            }
+
             if (scanProvider != null)
             {
                 scanProvider.OnScanProgressUpdated += UpdateScanDisplay;
@@ -77,14 +72,10 @@ namespace ParkSeyang
 
             UpdateGuideMessage(horizonProgress, verticalProgress);
 
-            // 모든 조건 충족 시 스캔 완료 버튼 활성화
+            // 모든 조건 충족 시 즉시 스캔 완료 처리
             if (scanProvider.IsScanRequirementMet() == true)
             {
-                if (scanCompleteButton != null && scanCompleteButton.gameObject.activeSelf == false)
-                {
-                    scanCompleteButton.gameObject.SetActive(true);
-                    guideInstructionText.text = "지형 스캔이 완료되었습니다!";
-                }
+                OnScanRequirementMet();
             }
         }
 
@@ -109,25 +100,10 @@ namespace ParkSeyang
             }
         }
 
-        private void OnScanCompleteButtonClicked()
+        private void OnScanRequirementMet()
         {
+            if (isScanFinished == true) return;
             isScanFinished = true;
-
-            // 스캔 완료 버튼 및 정보 텍스트 숨기기
-            if (scanCompleteButton != null)
-            {
-                scanCompleteButton.gameObject.SetActive(false);
-            }
-
-            if (progressValueText != null)
-            {
-                progressValueText.gameObject.SetActive(false);
-            }
-
-            if (guideInstructionText != null)
-            {
-                guideInstructionText.gameObject.SetActive(false);
-            }
 
             // 평면 감지 중단
             if (scanProvider != null)
@@ -135,75 +111,12 @@ namespace ParkSeyang
                 scanProvider.SetScanActive(false);
             }
 
-            StartCoroutine(CountdownRoutine());
-        }
-
-        private IEnumerator CountdownRoutine()
-        {
-            if (countdownGroup == null)
+            // [핵심] 스캔 완료 시 HUDUI(InGameUI) 활성화 및 자신 종료
+            if (UIManager.Instance != null)
             {
-                yield break;
-            }
-
-            countdownGroup.gameObject.SetActive(true);
-            
-            // Fade-in 효과
-            float fadeDuration = 0.5f;
-            float timer = 0f;
-            while (timer < fadeDuration)
-            {
-                timer += Time.deltaTime;
-                countdownGroup.alpha = Mathf.Lerp(0f, 1f, timer / fadeDuration);
-                yield return null;
-            }
-            countdownGroup.alpha = 1f;
-
-            // 카운트다운 진행
-            float currentCount = countdownDuration;
-            while (currentCount > 0)
-            {
-                if (countdownText != null)
-                {
-                    countdownText.text = Mathf.CeilToInt(currentCount).ToString();
-                }
-                currentCount -= Time.deltaTime;
-                yield return null;
-            }
-
-            if (countdownText != null)
-            {
-                countdownText.text = "START!";
+                UIManager.Instance.SetUIActive(UIType.HUD, true);
             }
             
-            // [추가] 지형 스캔 완료 후 게임 월드 구성 오브젝트 생성
-            // 씬에 배치된 매니저들을 찾아서 스폰 명령을 내립니다.
-            var spawner = Object.FindAnyObjectByType<ARObjectSpawner>();
-            var tankSystem = Object.FindAnyObjectByType<WaterTankSystem>();
-
-            if (spawner != null)
-            {
-                spawner.SpawnContaminations();
-            }
-            else
-            {
-                Debug.LogWarning("[ARPlaneScanUI] ARObjectSpawner를 찾을 수 없습니다.");
-            }
-
-            if (tankSystem != null)
-            {
-                tankSystem.SpawnWaterTank();
-            }
-            else
-            {
-                Debug.LogWarning("[ARPlaneScanUI] WaterTankSystem을 찾을 수 없습니다.");
-            }
-
-            yield return new WaitForSeconds(1.0f);
-            
-            // 게임 시작 로직 실행 (예: 게임 매니저 알림)
-            Debug.Log("AR Game Start!");
-            
-            // UI 정리
             Close();
         }
     }

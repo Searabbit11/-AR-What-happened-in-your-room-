@@ -22,7 +22,6 @@ namespace ParkSeyang
         [Header("Input Components (Legacy)")]
         [SerializeField] private InputField emailInput;      // 레거시 InputField 지원
         [SerializeField] private InputField passwordInput;   // 레거시 InputField 지원
-        [SerializeField] private Toggle rememberMeToggle;
 
         [Header("Buttons")]
         [SerializeField] private Button loginButton;
