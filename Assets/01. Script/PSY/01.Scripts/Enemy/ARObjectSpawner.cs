@@ -10,13 +10,13 @@ namespace ParkSeyang
     /// </summary>
     public class ARObjectSpawner : MonoBehaviour
     {
-        public const float DEFAULT_GAME_DURATION = 150.0f; // 2분 30초
-
         [System.Serializable]
-        public struct DifficultyPrefabEntry
+        public struct DifficultySpawnSettings
         {
             public DifficultyLevel difficulty;
             public GameObject prefab;
+            public int initialSpawnCount;
+            public float spawnInterval;
         }
 
         [Header("스캔 데이터 참조")]
@@ -24,34 +24,37 @@ namespace ParkSeyang
         [SerializeField] private ARPlaneManager planeManager;
         [SerializeField] private ARAnchorManager anchorManager;
 
-        [Header("오염물 설정 (난이도별 매핑)")]
-        [SerializeField] private List<DifficultyPrefabEntry> difficultyPrefabs = new List<DifficultyPrefabEntry>();
+        [Header("난이도별 스폰 설정")]
+        [Tooltip("각 난이도별로 사용할 프리팹, 초기 개수, 생성 간격을 설정하세요.")]
+        [SerializeField] private List<DifficultySpawnSettings> difficultySettings = new List<DifficultySpawnSettings>();
         
-        [SerializeField] private int initialSpawnCount = 5;
-        [SerializeField] private float spawnInterval = 3.0f; 
+        [Header("공통 설정")]
         [SerializeField] private float spawnHeightOffset = 0.05f;
 
-        private Dictionary<DifficultyLevel, GameObject> prefabCache = new Dictionary<DifficultyLevel, GameObject>();
+        private Dictionary<DifficultyLevel, DifficultySpawnSettings> settingsCache = new Dictionary<DifficultyLevel, DifficultySpawnSettings>();
         private List<GameObject> spawnedObjects = new List<GameObject>();
         private Coroutine spawnCoroutine;
 
+        // 런타임에서 사용할 현재 난이도 설정값
+        private DifficultySpawnSettings currentSettings;
+
         private void Awake()
         {
-            InitializePrefabCache();
+            InitializeSettingsCache();
 
             if (scanProvider == null) Debug.LogError("[ARObjectSpawner] scanProvider가 할당되지 않았습니다.");
             if (planeManager == null) Debug.LogError("[ARObjectSpawner] planeManager가 할당되지 않았습니다.");
             if (anchorManager == null) Debug.LogError("[ARObjectSpawner] anchorManager가 할당되지 않았습니다.");
         }
 
-        private void InitializePrefabCache()
+        private void InitializeSettingsCache()
         {
-            prefabCache.Clear();
-            foreach (var entry in difficultyPrefabs)
+            settingsCache.Clear();
+            foreach (var setting in difficultySettings)
             {
-                if (entry.prefab != null && prefabCache.ContainsKey(entry.difficulty) == false)
+                if (settingsCache.ContainsKey(setting.difficulty) == false)
                 {
-                    prefabCache.Add(entry.difficulty, entry.prefab);
+                    settingsCache.Add(setting.difficulty, setting);
                 }
             }
         }
@@ -62,32 +65,39 @@ namespace ParkSeyang
         public void SpawnContaminations()
         {
             if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
+            
+            // [개선!] 난이도에 따른 모든 설정을 한 번에 로드합니다.
+            if (GameStatusController.IsInitialized == true)
+            {
+                DifficultyLevel selectedLevel = GameStatusController.Instance.SelectedDifficulty;
+                if (settingsCache.TryGetValue(selectedLevel, out currentSettings) == false)
+                {
+                    Debug.LogError($"[ARObjectSpawner] {selectedLevel} 난이도 설정이 인스펙터에서 누락되었습니다!");
+                    return;
+                }
+            }
+
             spawnCoroutine = StartCoroutine(RoutineSpawnProcess());
         }
 
         private IEnumerator RoutineSpawnProcess()
         {
-            GameObject targetPrefab = GetPrefabByDifficulty();
-            if (targetPrefab == null) yield break;
+            if (currentSettings.prefab == null) yield break;
 
-            // [최적화] WaitForSeconds 캐싱하여 GC 발생 억제
-            var wait = new WaitForSeconds(spawnInterval);
+            // [최적화] 인스펙터에서 설정한 난이도별 간격 적용
+            var wait = new WaitForSeconds(currentSettings.spawnInterval);
 
-            // 1. 초기 스폰
-            SpawnBatch(targetPrefab, initialSpawnCount);
+            // 1. 초기 스폰 (난이도별 개수 적용)
+            SpawnBatch(currentSettings.prefab, currentSettings.initialSpawnCount);
 
-            // 2. 주기적 추가 스폰 (게임 타이머가 0보다 클 때만 작동)
+            // 2. 주기적 추가 스폰
             while (GameStatusController.Instance.GameTimer > 0)
             {
                 yield return wait;
 
-                // 대기 후 한 번 더 체크 (대기 중에 게임이 끝났을 수 있음)
-                if (GameStatusController.Instance.GameTimer <= 0)
-                {
-                    break;
-                }
+                if (GameStatusController.Instance.GameTimer <= 0) break;
 
-                SpawnBatch(targetPrefab, 1);
+                SpawnBatch(currentSettings.prefab, 1);
             }
         }
 
@@ -123,20 +133,6 @@ namespace ParkSeyang
 
             ClearAllSpawnedObjects();
             Debug.Log("[ARObjectSpawner] Spawning stopped and all objects cleared.");
-        }
-
-        private GameObject GetPrefabByDifficulty()
-        {
-            if (GameStatusController.Instance == null) return null;
-
-            DifficultyLevel currentLevel = GameStatusController.Instance.SelectedDifficulty;
-            
-            if (prefabCache.TryGetValue(currentLevel, out GameObject prefab) == true)
-            {
-                return prefab;
-            }
-
-            return null;
         }
 
         private List<ARPlane> GetAvailablePlanes()

@@ -499,15 +499,19 @@ MonoBehaviour:
   scanProvider: {fileID: 207966327}
   planeManager: {fileID: 231787202}
   anchorManager: {fileID: 231787200}
-  difficultyPrefabs:
+  difficultySettings:
   - difficulty: 0
     prefab: {fileID: 6942953171069262353, guid: 25e56c05899e0a14f9301b16850538b2, type: 3}
+    initialSpawnCount: 8
+    spawnInterval: 5
   - difficulty: 1
     prefab: {fileID: 3133366772714462298, guid: 0fbb6dca1272f5e4890de3d0b9b27b05, type: 3}
+    initialSpawnCount: 12
+    spawnInterval: 3
   - difficulty: 2
     prefab: {fileID: 4014377932624159813, guid: 6c0fb5ccec8d75646b9d27c44c84e123, type: 3}
-  initialSpawnCount: 5
-  spawnInterval: 3
+    initialSpawnCount: 16
+    spawnInterval: 1.5
   spawnHeightOffset: 0.05
 --- !u!4 &40717142
 Transform:
@@ -767,7 +771,7 @@ MonoBehaviour:
   planeManager: {fileID: 231787202}
   anchorManager: {fileID: 231787200}
   waterTankPrefab: {fileID: 8405442034993666821, guid: 1046a35371540e94bbf2f60437e4bc75, type: 3}
-  spawnHeightOffset: 0.3
+  spawnHeightOffset: 0.01
 --- !u!4 &238537853
 Transform:
   m_ObjectHideFlags: 0

@@ -3,27 +3,39 @@ using UnityEngine;
 namespace ParkSeyang
 {
     /// <summary>
-    /// 모든 오염물(먼지 3종)의 기본 클래스입니다.
-    /// 내구도가 0이 되면 GameStatusController에 점수를 보고하고 제거됩니다.
+    /// 오염물의 타입을 구분합니다.
     /// </summary>
-    public class DustBase : MonoBehaviour, ICleanable
+    public enum ContaminationType
+    {
+        Dust,           // 일반 먼지
+        StubbornDust,   // 묵은 먼지
+        Stain           // 때
+    }
+
+    /// <summary>
+    /// 모든 오염물 오브젝트의 추상 기본 클래스입니다.
+    /// 공통적인 시스템 등록, 세척 판정, 파괴 로직을 처리합니다.
+    /// </summary>
+    public abstract class DustBase : MonoBehaviour, ICleanable
     {
         [Header("Settings")]
-        [SerializeField] private ContaminationType contaminationType;
-        [SerializeField] private float maxDurability = 100f;
-        
-        [Header("Visuals (Pending)")]
-        [SerializeField] private GameObject cleanEffect; 
+        [SerializeField] protected ContaminationType contaminationType;
+        [SerializeField] protected float maxDurability = 100f;
+        [SerializeField] protected int rewardScore = 100;
 
-        private float currentDurability;
-        private CleanupHurtBox hurtBox;
+        [Header("Visuals (Common)")]
+        [SerializeField] protected GameObject cleanEffect; 
 
-        public ContaminationType Type => contaminationType;
+        public abstract ContaminationType Type { get; }
+
+        protected float currentDurability;
+        protected CleanupHurtBox hurtBox;
+
         public GameObject GameObject => gameObject;
 
-        private void Start() => InitializeDust();
+        protected virtual void Start() => InitializeDust();
 
-        private void InitializeDust()
+        protected virtual void InitializeDust()
         {
             currentDurability = maxDurability;
             hurtBox = GetComponentInChildren<CleanupHurtBox>();
@@ -37,7 +49,7 @@ namespace ParkSeyang
             hurtBox.Initialize(this);
         }
 
-        public void OnClean(float power, Vector3 position)
+        public virtual void OnClean(float power, Vector3 position)
         {
             if (currentDurability <= 0) return;
 
@@ -49,7 +61,7 @@ namespace ParkSeyang
             }
         }
 
-        private void RemoveDust()
+        protected virtual void RemoveDust()
         {
             // 1. 시스템에 제거 이벤트 전파
             if (CleanupSystem.IsInitialized == true)
@@ -63,10 +75,10 @@ namespace ParkSeyang
                 CleanupSystem.Instance.InvokeRemoveEvent(removeEvent);
             }
 
-            // [정보 허브 연동] 오염물 제거 시 점수 보고 (100점)
+            // 2. 난이도 및 타입에 따른 점수 보고
             if (GameStatusController.IsInitialized == true)
             {
-                GameStatusController.Instance.AddScore(100);
+                GameStatusController.Instance.AddScore(rewardScore);
             }
 
             // 3. 오브젝트 제거

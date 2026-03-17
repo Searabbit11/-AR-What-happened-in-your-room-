@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 395360910409438514}
   - component: {fileID: 5452573323447607599}
   - component: {fileID: 1591359261264842020}
-  - component: {fileID: 394027659685385033}
+  - component: {fileID: 1235373706972619071}
   - component: {fileID: 2644140007873652684}
   m_Layer: 7
   m_Name: Stubborn Dust
@@ -93,7 +93,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &394027659685385033
+--- !u!114 &1235373706972619071
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -102,11 +102,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 3133366772714462298}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 40573fa4d200eb342af405240b89f5e9, type: 3}
+  m_Script: {fileID: 11500000, guid: b343858da5fe99542984263e58db84cd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.DustBase
-  contaminationType: 1
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.StubbornDust
+  contaminationType: 0
   maxDurability: 75
+  rewardScore: 65
   cleanEffect: {fileID: 0}
 --- !u!64 &2644140007873652684
 MeshCollider:
