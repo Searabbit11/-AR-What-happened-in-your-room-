@@ -95,7 +95,14 @@ namespace ParkSeyang
             beam.transform.localPosition = Vector3.zero;
             beam.transform.localRotation = Quaternion.identity;
             
-            VfxData data = new VfxData(beam.transform, target, 9999f, 0.5f);
+            // [핵심!] 부모(물총)의 스케일이 0.05처럼 작을 경우를 대비해 스케일 영향을 상쇄합니다.
+            // 부모가 작아도 물줄기 모델은 월드 기준 1:1 비율을 유지하게 되어 사거리가 정확히 표현됩니다.
+            Vector3 parentScale = muzzle.lossyScale;
+            beam.transform.localScale = new Vector3(1f / parentScale.x, 1f / parentScale.y, 1f / parentScale.z);
+            
+            // [개선] Source를 muzzle(Transform)로 명확히 전달하고, 타겟도 명확히 전달합니다.
+            // PixPlays 시스템의 속도(9999f)를 활용해 즉시 발사되도록 설정합니다.
+            VfxData data = new VfxData(muzzle, target, 9999f, 0.5f);
             beam.Play(data);
             
             beamInstances.Add(agent, beam);

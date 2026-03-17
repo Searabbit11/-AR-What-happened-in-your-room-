@@ -56,7 +56,6 @@ namespace ParkSeyang
             }
         }
 
-        private void PerformCharging() => 
-            cachedWaterGun.FillWater(chargeSpeed * Time.deltaTime);
+        private void PerformCharging() => cachedWaterGun.FillWater(chargeSpeed * Time.deltaTime);
     }
 }

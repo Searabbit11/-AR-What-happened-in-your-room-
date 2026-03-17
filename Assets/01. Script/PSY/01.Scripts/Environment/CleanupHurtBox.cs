@@ -39,11 +39,20 @@ namespace ParkSeyang
             }
         }
 
+        private bool applicationIsQuitting = false;
+
+        private void OnApplicationQuit() => applicationIsQuitting = true;
+
         private void OnDestroy()
         {
-            if (CleanupSystem.IsInitialized == true && hurtCollider != null)
+            // [개선] 앱 종료 중이 아니며, CleanupSystem이 유효할 때만 제거 로직을 수행합니다.
+            if (applicationIsQuitting == false && CleanupSystem.IsInitialized == true && hurtCollider != null)
             {
-                CleanupSystem.Instance.RemoveCleanable(hurtCollider);
+                // 인스턴스가 살아있는지 한 번 더 체크하여 널 참조 에러를 방지합니다.
+                if (CleanupSystem.Instance != null)
+                {
+                    CleanupSystem.Instance.RemoveCleanable(hurtCollider);
+                }
             }
         }
     }

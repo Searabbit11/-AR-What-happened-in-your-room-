@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,7 +12,8 @@ namespace ParkSeyang
     {
         [Header("Beam Settings")]
         [SerializeField] private Transform muzzlePoint;    
-        [SerializeField] private float maxDistance = 20.0f;
+        [SerializeField] private float maxDistance = 25.0f;        // 최대 사거리 (10 -> 25로 확장)
+        [SerializeField] private float defaultVisualDistance = 15.0f; // 충돌 없을 때 물줄기 길이 (5 -> 15로 확장)
         [SerializeField] private LayerMask hitLayers;
 
         [Header("Cleaning Settings")]
@@ -25,15 +27,28 @@ namespace ParkSeyang
         private ICleanAgent owner;         
         private Transform targetPoint;     
         private bool isSpraying = false;
-        private Transform mainCameraTransform;
+        private bool isInitialized = false;
 
         public float CurrentWater => currentWaterAmount;
         public float MaxWater => maxWaterAmount;
 
-        private void Start() => InitializeWaterGun();
+        private void Start()
+        {
+            // [최적화] AR 시스템이 완전히 자리를 잡을 수 있도록 한 프레임 대기 후 초기화합니다.
+            StartCoroutine(RoutineInitialize());
+        }
+
+        private IEnumerator RoutineInitialize()
+        {
+            yield return null;
+            InitializeWaterGun();
+        }
 
         private void Update()
         {
+            if (isInitialized == false) return;
+            
+            // [입력] 스페이스바 또는 터치/클릭 시 발사 제어 (상황에 따라 InputSystem 연동 권장)
             if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
                 ToggleSpray();
@@ -44,43 +59,22 @@ namespace ParkSeyang
                 if (currentWaterAmount <= 0)
                 {
                     currentWaterAmount = 0;
-                    SyncWaterToHub();
+                    
                     StopSpraying();
                     return;
                 }
 
                 currentWaterAmount -= consumptionRate * Time.deltaTime;
-                
-                // [정보 허브 연동] 실시간 동기화
-                SyncWaterToHub();
-                
+               
+                SyncWaterToHub(); 
+                // 매 프레임 조준점 갱신
                 UpdateTargetPosition();
             }
         }
 
-        private void InitializeWaterGun()
-        {
-            mainCameraTransform = Camera.main.transform;
-            
-            // [보강] 부모뿐만 아니라 자신에게서도 ICleanAgent를 찾습니다.
-            owner = GetComponentInParent<ICleanAgent>();
-            if (owner == null)
-            {
-                owner = GetComponent<ICleanAgent>();
-            }
-
-            if (owner == null)
-            {
-                Debug.LogError($"[WaterGun Error] {gameObject.name} 또는 그 부모에서 ICleanAgent를 찾을 수 없습니다. XR Origin의 Player 오브젝트에 ICleanAgent를 상속받은 컴포넌트를 추가해주세요.");
-            }
-
-            GameObject dummy = new GameObject("WaterBeam_TargetPoint");
-            targetPoint = dummy.transform;
-            targetPoint.SetParent(mainCameraTransform);
-
-            SyncWaterToHub();
-        }
-
+        /// <summary>
+        /// 물을 충전합니다. (WaterTank 등에서 호출)
+        /// </summary>
         public void FillWater(float amount)
         {
             currentWaterAmount = Mathf.Min(currentWaterAmount + amount, maxWaterAmount);
@@ -88,7 +82,7 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// [정보 허브 연동] 현재 물의 양을 GameStatusController에 보고합니다.
+        /// 현재 물 잔량을 게임 시스템 허브(GameStatusController)에 동기화합니다.
         /// </summary>
         private void SyncWaterToHub()
         {
@@ -98,13 +92,44 @@ namespace ParkSeyang
             }
         }
 
+        private void InitializeWaterGun()
+        {
+            // [보강] 에이전트 찾기
+            owner = GetComponentInParent<ICleanAgent>();
+            if (owner == null) owner = GetComponent<ICleanAgent>();
+
+            if (owner == null)
+            {
+                Debug.LogError($"[WaterGun Error] {gameObject.name} 또는 부모에게 ICleanAgent가 없습니다.");
+            }
+
+            // [보강] MuzzlePoint가 인스펙터에서 누락되었다면 자식에서 찾음 (Blaster1 내부 등)
+            if (muzzlePoint == null)
+            {
+                muzzlePoint = transform.Find("Muzzle");
+                if (muzzlePoint == null) muzzlePoint = transform.GetComponentInChildren<Transform>().Find("Muzzle");
+            }
+
+            // [핵심] 조준점 더미 생성 및 초기 위치 설정
+            GameObject dummy = new GameObject("WaterBeam_TargetPoint");
+            targetPoint = dummy.transform;
+            
+            // [최적화] 부모를 물총 본체로 설정하여 씬 전환 및 파괴 시 함께 관리되도록 함
+            targetPoint.SetParent(transform);
+
+            isInitialized = true;
+        }
+
         private void UpdateTargetPosition()
         {
-            if (targetPoint == null) return;
+            if (targetPoint == null || muzzlePoint == null) return;
 
-            Ray ray = new Ray(mainCameraTransform.position, mainCameraTransform.forward);
+            // [변경] 카메라가 아닌 물총의 총구(Muzzle)에서 레이 발사
+            Ray ray = new Ray(muzzlePoint.position, muzzlePoint.forward);
+            
             if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, hitLayers))
             {
+                // 충돌 지점으로 조준점 이동
                 targetPoint.position = hit.point;
 
                 if (CleanupSystem.IsInitialized == true && CleanupSystem.Instance.HasCleanable(hit.collider) == true)
@@ -122,7 +147,8 @@ namespace ParkSeyang
             }
             else
             {
-                targetPoint.position = mainCameraTransform.position + (mainCameraTransform.forward * maxDistance);
+                // [변경] 충돌이 없을 경우, 총구 정면의 기본 거리(defaultVisualDistance)에 조준점 배치
+                targetPoint.position = muzzlePoint.position + (muzzlePoint.forward * defaultVisualDistance);
             }
         }
 
