@@ -30,6 +30,7 @@ namespace ParkSeyang
         
         [Header("공통 설정")]
         [SerializeField] private float spawnHeightOffset = 0.05f;
+        [SerializeField] private LayerMask waterTankLayer; // [추가] 물탱크 레이어
 
         private Dictionary<DifficultyLevel, DifficultySpawnSettings> settingsCache = new Dictionary<DifficultyLevel, DifficultySpawnSettings>();
         private List<GameObject> spawnedObjects = new List<GameObject>();
@@ -103,21 +104,51 @@ namespace ParkSeyang
 
         private void SpawnBatch(GameObject targetPrefab, int count)
         {
-            if (planeManager == null) return;
+            if (planeManager == null || targetPrefab == null) return;
 
             var availablePlanes = GetAvailablePlanes();
             if (availablePlanes.Count == 0) return;
 
+            // [최적화] 프리팹의 DustBase에 등록된 실제 메쉬 콜라이더 크기 파악
+            float prefabSize = 0.1f;
+            var dustBase = targetPrefab.GetComponent<DustBase>();
+            if (dustBase != null && dustBase.BodyCollider != null)
+            {
+                // 메쉬의 바운드 크기 중 가장 큰 값을 반경으로 사용 (월드 스케일 적용)
+                Vector3 extents = dustBase.BodyCollider.bounds.extents;
+                prefabSize = Mathf.Max(extents.x, extents.z) * targetPrefab.transform.localScale.x;
+            }
+
             for (int i = 0; i < count; i++)
             {
-                ARPlane targetPlane = availablePlanes[Random.Range(0, availablePlanes.Count)];
-                Vector3 spawnPos = GetRandomPositionOnPlane(targetPlane);
+                bool isSpawned = false;
+                int attempts = 0;
+                const int MAX_ATTEMPTS = 5; // [제안 반영] 최대 시도 횟수 5회로 제한
 
-                if (spawnPos != Vector3.zero)
+                while (isSpawned == false && attempts < MAX_ATTEMPTS)
                 {
-                    SpawnSingleContamination(targetPrefab, spawnPos, targetPlane);
+                    attempts++;
+                    ARPlane targetPlane = availablePlanes[Random.Range(0, availablePlanes.Count)];
+                    Vector3 spawnPos = GetRandomPositionOnPlane(targetPlane);
+
+                    if (spawnPos != Vector3.zero)
+                    {
+                        // [개선] 프리팹의 크기를 고려하여 물탱크와 충돌하는지 체크
+                        if (IsPositionSafe(spawnPos, prefabSize) == true)
+                        {
+                            SpawnSingleContamination(targetPrefab, spawnPos, targetPlane);
+                            isSpawned = true;
+                        }
+                    }
                 }
             }
+        }
+
+        private bool IsPositionSafe(Vector3 pos, float radius)
+        {
+            // [개선] 단순히 점 하나가 아니라, 먼지의 크기(radius)만큼 공간이 비어있는지 체크합니다.
+            // waterTankLayer와만 충돌 검사를 수행합니다.
+            return Physics.CheckSphere(pos, radius, waterTankLayer) == false;
         }
 
         /// <summary>

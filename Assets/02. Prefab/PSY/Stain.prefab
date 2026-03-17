@@ -108,6 +108,7 @@ MonoBehaviour:
   contaminationType: 2
   maxDurability: 125
   rewardScore: 150
+  bodyCollider: {fileID: 1984028181508945807}
   cleanEffect: {fileID: 0}
 --- !u!64 &1984028181508945807
 MeshCollider:

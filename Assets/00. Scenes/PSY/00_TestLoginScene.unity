@@ -1149,7 +1149,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6270582325557646724, guid: c246be24d5dbef04cbcd8cb446e49fb3, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -1660,6 +1660,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 14455161}
     m_Modifications:
+    - target: {fileID: 577646937957390737, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2801535227039636164, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4981713215452765555, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1751,13 +1759,71 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6055909051938299307, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1883640603}
   m_SourcePrefab: {fileID: 100100000, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
 --- !u!224 &1883640598 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4981713215452765555, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
   m_PrefabInstance: {fileID: 1883640597}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1883640599 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 164808422808871552, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+  m_PrefabInstance: {fileID: 1883640597}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &1883640600 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3522769881965569556, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+  m_PrefabInstance: {fileID: 1883640597}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &1883640601 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 778552107725641184, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+  m_PrefabInstance: {fileID: 1883640597}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1883640602 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6055909051938299307, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+  m_PrefabInstance: {fileID: 1883640597}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1883640603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1883640602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14315d8363c34d338a9e21381c92f3b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ResultUI
+  isPopup: 1
+  isManagedByUIManager: 1
+  finalScoreText: {fileID: 1883640601}
+  menuButton: {fileID: 1883640600}
+  restartButton: {fileID: 1883640599}
 --- !u!114 &1901519762 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4396327812827116532, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
@@ -1795,6 +1861,14 @@ PrefabInstance:
     - target: {fileID: 873271017147317802, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 920435674028271212, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 659ceb8947c683b4a9e1216df0a67515, type: 2}
+    - target: {fileID: 920435674028271212, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1742836827204724982, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -1950,17 +2024,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4727941759296951814, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
   m_PrefabInstance: {fileID: 1617583754}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2103810638 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8218570410709312196, guid: 50b9c2f64bad4014ea75bdebc477bc79, type: 3}
-  m_PrefabInstance: {fileID: 4521965144769612984}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &4157970552246123023 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 516944109462836412, guid: 50b9c2f64bad4014ea75bdebc477bc79, type: 3}
@@ -1985,7 +2048,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.LoadingUI
   isPopup: 1
   isManagedByUIManager: 1
-  tipContentText: {fileID: 2103810638}
   loadingIcon: {fileID: 1077386164}
   loadingAnimator: {fileID: 1077386163}
   loadingTextAnimator: {fileID: 4157970552246123024}
@@ -2221,9 +2283,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.LobbyUI
   isPopup: 1
   isManagedByUIManager: 1
-  mainCanvasScaler: {fileID: 14455159}
-  defaultMatchValue: 0.5
-  expandedMatchValue: 0
   gameStartButton: {fileID: 652483116}
   rankingButton: {fileID: 1909918946}
   stageSelectionPanel: {fileID: 1229412714}

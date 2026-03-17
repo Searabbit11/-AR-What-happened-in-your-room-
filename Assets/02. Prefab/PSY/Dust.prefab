@@ -107,7 +107,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.Dust
   contaminationType: 0
   maxDurability: 25
-  rewardScore: 100
+  rewardScore: 10
+  bodyCollider: {fileID: 820641935778590371}
   cleanEffect: {fileID: 0}
 --- !u!64 &820641935778590371
 MeshCollider:

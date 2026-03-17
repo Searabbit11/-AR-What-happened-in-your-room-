@@ -14,7 +14,6 @@ namespace ParkSeyang
         public override UIType UIType => UIType.Loading;
 
         [Header("UI References")]
-        [SerializeField] private TMP_Text tipContentText;    
         [SerializeField] private Image loadingIcon;          
         [SerializeField] private Animator loadingAnimator;   
         [SerializeField] private Animator loadingTextAnimator;
@@ -22,28 +21,10 @@ namespace ParkSeyang
         [Header("Settings")]
         [SerializeField] private float loadingDuration = 2.0f; 
 
-        private readonly string[] tips = 
-        {
-            "Go near the water tank to refill water.",
-            "Decontamination speed varies by pollution type.",
-            "Fill the scan gauge to 100% to start the game.",
-            "Dust disappears in one hit, but stains take more."
-        };
-
-        // [변경] Start에서는 초기화만 수행하고 연출을 시작하지 않습니다.
+        // [변경] Start에서는 초기화만 수행합니다.
         protected override void Start()
         {
             base.Start();
-            InitLoadingUI();
-        }
-
-        private void InitLoadingUI()
-        {
-            if (tipContentText != null)
-            {
-                int randomIndex = Random.Range(0, tips.Length);
-                tipContentText.text = tips[randomIndex];
-            }
         }
 
         /// <summary>
@@ -104,6 +85,6 @@ namespace ParkSeyang
             gameObject.SetActive(false);
         }
 
-        public override void Refresh() => InitLoadingUI();
+        public override void Refresh() { }
     }
 }

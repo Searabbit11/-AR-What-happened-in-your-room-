@@ -22,11 +22,13 @@ namespace ParkSeyang
         [SerializeField] protected ContaminationType contaminationType;
         [SerializeField] protected float maxDurability = 100f;
         [SerializeField] protected int rewardScore = 100;
+        [SerializeField] protected MeshCollider bodyCollider; // [추가] 먼지 본체 메쉬 콜라이더
 
         [Header("Visuals (Common)")]
         [SerializeField] protected GameObject cleanEffect; 
 
         public abstract ContaminationType Type { get; }
+        public MeshCollider BodyCollider => bodyCollider; // [추가] 외부 참조용 프로퍼티
 
         protected float currentDurability;
         protected CleanupHurtBox hurtBox;

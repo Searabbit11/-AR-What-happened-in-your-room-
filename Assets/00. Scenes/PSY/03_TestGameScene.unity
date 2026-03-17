@@ -513,6 +513,9 @@ MonoBehaviour:
     initialSpawnCount: 16
     spawnInterval: 1.5
   spawnHeightOffset: 0.05
+  waterTankLayer:
+    serializedVersion: 2
+    m_Bits: 1024
 --- !u!4 &40717142
 Transform:
   m_ObjectHideFlags: 0

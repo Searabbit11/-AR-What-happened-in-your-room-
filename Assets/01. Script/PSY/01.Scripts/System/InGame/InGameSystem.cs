@@ -35,6 +35,7 @@ namespace ParkSeyang
         
         public bool IsControlLocked { get; private set; } = true;
         public bool IsRefilling { get; set; } = false;
+        public bool IsNearWaterTank { get; set; } = false; // [추가] 충전 범위 내 위치 여부
         #endregion
 
         #region 상태 머신 필드 (State Machine Fields)

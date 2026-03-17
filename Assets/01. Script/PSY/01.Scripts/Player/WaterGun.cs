@@ -73,15 +73,6 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// 물을 충전합니다. (WaterTank 등에서 호출)
-        /// </summary>
-        public void FillWater(float amount)
-        {
-            currentWaterAmount = Mathf.Min(currentWaterAmount + amount, maxWaterAmount);
-            SyncWaterToHub();
-        }
-
-        /// <summary>
         /// 현재 물 잔량을 게임 시스템 허브(GameStatusController)에 동기화합니다.
         /// </summary>
         private void SyncWaterToHub()
@@ -154,6 +145,17 @@ namespace ParkSeyang
 
         public void ToggleSpray()
         {
+            // [개선] 물이 0.1% 이하이고 충전 범위 내에 있을 때 -> 충전 모드 토글
+            if (currentWaterAmount <= 0.1f && InGameSystem.IsInitialized == true && InGameSystem.Instance.IsNearWaterTank == true)
+            {
+                InGameSystem.Instance.IsRefilling = !InGameSystem.Instance.IsRefilling;
+                Debug.Log($"[WaterGun] Refilling Mode: {InGameSystem.Instance.IsRefilling}");
+                return;
+            }
+
+            // 일반 발사 제어 (충전 중에는 발사 불가)
+            if (InGameSystem.IsInitialized == true && InGameSystem.Instance.IsRefilling == true) return;
+
             if (isSpraying == false && currentWaterAmount <= 0) return;
 
             if (isSpraying == false) StartSpraying();
@@ -173,6 +175,21 @@ namespace ParkSeyang
             if (CleanupSystem.IsInitialized == true)
             {
                 CleanupSystem.Instance.StopSpraying(owner);
+            }
+        }
+
+        /// <summary>
+        /// 물을 충전합니다. (WaterTank 등에서 호출)
+        /// </summary>
+        public void FillWater(float amount)
+        {
+            currentWaterAmount = Mathf.Min(currentWaterAmount + amount, maxWaterAmount);
+            SyncWaterToHub();
+
+            // [개선] 물이 가득 차면 충전 모드 자동 해제
+            if (currentWaterAmount >= maxWaterAmount && InGameSystem.IsInitialized == true)
+            {
+                InGameSystem.Instance.IsRefilling = false;
             }
         }
     }
