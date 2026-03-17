@@ -1122,7 +1122,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &958518062475338278
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1198,11 +1198,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.LoginUI
   isPopup: 1
   isManagedByUIManager: 1
+  backgroundImage: {fileID: 0}
+  loginContent: {fileID: 0}
   emailInput: {fileID: 0}
   passwordInput: {fileID: 0}
   rememberMeToggle: {fileID: 0}
-  signInButton: {fileID: 0}
-  signUpButton: {fileID: 0}
+  loginButton: {fileID: 0}
+  registerButton: {fileID: 0}
   closeButton: {fileID: 0}
 --- !u!95 &3804601032731453620
 Animator:
