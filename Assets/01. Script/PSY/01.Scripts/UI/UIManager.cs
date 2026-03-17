@@ -45,8 +45,12 @@ namespace ParkSeyang
             
             // [기획 반영] 현재 씬 타입 판정
             bool isTitleScene = sceneName.Contains("Login") == true || sceneName.Contains("Title") == true;
+            bool isLobbyScene = sceneName.Contains("Lobby") == true;
             bool isGameScene = sceneName.Contains("Game") == true || sceneName.Contains("Main") == true;
-            bool isCurrentlyLoading = (GameSceneManager.Instance != null && GameSceneManager.Instance.IsLevelLoading == true);
+            
+            // [버그 수정] 현재 씬 자체가 로딩 씬인지 명확히 체크하여 UI가 닫히는 것을 방지
+            bool isLoadingScene = sceneName.Contains("Loading") == true;
+            bool isCurrentlyLoading = (GameSceneManager.Instance != null && GameSceneManager.Instance.IsLevelLoading == true) || isLoadingScene;
 
             isUIManagementEnabled = (isCurrentlyLoading == false);
 
@@ -55,7 +59,7 @@ namespace ParkSeyang
             UpdateCanvasHierarchy();
             
             // 2. 씬에 따른 초기 UI 상태 설정
-            InitializeUIStates(isTitleScene, isGameScene, isCurrentlyLoading);
+            InitializeUIStates(isTitleScene, isLobbyScene, isGameScene, isCurrentlyLoading);
 
             if (isCurrentlyLoading == false)
             {
@@ -101,16 +105,30 @@ namespace ParkSeyang
 
         private void UpdateCanvasHierarchy()
         {
+            // [핵심] UI 원자적 정리 (Canvas 단위)
             BaseUI[] allUIs = Object.FindObjectsByType<BaseUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             
-            // 현재 활성화된 씬의 UI들을 장부에 등록하거나 정리
-            foreach (var uiBase in allUIs)
+            // 단계 1: 장부 초기화 및 이미 DontDestroyOnLoad에 안착한 UI들을 우선 등록
+            uiDictionary.Clear();
+            foreach (var ui in allUIs)
             {
-                if (uiBase == null) continue;
-                RegisterUI(uiBase);
+                if (ui == null) continue;
+                
+                // 최상위 루트가 이미 DDOL인지 확인
+                Transform root = ui.transform;
+                while (root.parent != null) root = root.parent;
+
+                if (root.gameObject.scene.name == "DontDestroyOnLoad")
+                {
+                    // DDOL에 있는 UI를 우선적으로 장부에 등록
+                    if (uiDictionary.ContainsKey(ui.UIType) == false)
+                    {
+                        uiDictionary[ui.UIType] = ui;
+                    }
+                }
             }
 
-            // [기획 반영] 최상위 부모(Canvas)를 찾아 DontDestroyOnLoad 적용
+            // 단계 2: 새로 로드된 루트(Canvas)들을 검사하여 파괴하거나 DDOL로 이동
             var newRoots = allUIs
                 .Where(ui => ui != null && ui.gameObject.scene.name != "DontDestroyOnLoad")
                 .Select(ui =>
@@ -122,15 +140,38 @@ namespace ParkSeyang
                 .Distinct()
                 .ToList();
 
-            foreach (var root in newRoots)
+            foreach (var rootGameObject in newRoots)
             {
-                DontDestroyOnLoad(root);
+                var componentsInRoot = rootGameObject.GetComponentsInChildren<BaseUI>(true);
+                
+                // 해당 루트 안에 하나라도 이미 관리 중인(DDOL에 있는) UI 타입이 있다면 중복 세트로 간주하여 파괴
+                bool isDuplicate = componentsInRoot.Any(ui => uiDictionary.ContainsKey(ui.UIType));
+
+                if (isDuplicate == true)
+                {
+                    DestroyImmediate(rootGameObject);
+                }
+                else
+                {
+                    // 중복이 아니면 DDOL로 이동시키고 장부에 등록
+                    DontDestroyOnLoad(rootGameObject);
+                    foreach (var ui in componentsInRoot)
+                    {
+                        if (uiDictionary.ContainsKey(ui.UIType) == false)
+                        {
+                            uiDictionary[ui.UIType] = ui;
+                        }
+                    }
+                }
             }
         }
 
-        private void InitializeUIStates(bool isTitleScene, bool isGameScene, bool isCurrentlyLoading)
+        private void InitializeUIStates(bool isTitleScene, bool isLobbyScene, bool isGameScene, bool isCurrentlyLoading)
         {
-            foreach (var ui in uiDictionary.Values)
+            // Dictionary의 값을 복사하여 반복문 도중 변경 방지
+            var uiList = uiDictionary.Values.ToList();
+            
+            foreach (var ui in uiList)
             {
                 if (ui == null) continue;
 
@@ -146,6 +187,12 @@ namespace ParkSeyang
                 {
                     // 로그인/타이틀 씬에서는 TitleUI 우선 (LoginUI는 버튼 클릭 시 활성화됨)
                     if (ui.UIType == UIType.Title) ui.Open();
+                    else ui.Close();
+                }
+                else if (isLobbyScene == true)
+                {
+                    // 로비 씬에서는 LobbyUI 표시
+                    if (ui.UIType == UIType.Lobby) ui.Open();
                     else ui.Close();
                 }
                 else if (isGameScene == true)
@@ -167,8 +214,8 @@ namespace ParkSeyang
         {
             if (isUIManagementEnabled == false) return;
 
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame == true)
+            // [안정성] 모바일 환경 등 Keyboard.current가 null일 수 있는 상황 대응
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame == true)
             {
                 if (IsPopupOpen == true) CloseAllPopup();
                 else ToggleUI(UIType.Menu);

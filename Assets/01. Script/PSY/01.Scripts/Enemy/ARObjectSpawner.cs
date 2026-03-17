@@ -37,18 +37,18 @@ namespace ParkSeyang
             if (contaminationPrefab == null || planeManager == null) return;
 
             int currentSpawned = 0;
-            var horizontalPlanes = GetHorizontalPlanes();
+            var availablePlanes = GetAvailablePlanes();
 
-            if (horizontalPlanes.Count == 0)
+            if (availablePlanes.Count == 0)
             {
-                Debug.LogWarning("[ARObjectSpawner] 수평 평면을 찾을 수 없어 오염물을 생성할 수 없습니다.");
+                Debug.LogWarning("[ARObjectSpawner] 생성 가능한 평면을 찾을 수 없어 오염물을 생성할 수 없습니다.");
                 return;
             }
 
             while (currentSpawned < spawnCount)
             {
                 // 랜덤하게 평면 선택
-                ARPlane targetPlane = horizontalPlanes[Random.Range(0, horizontalPlanes.Count)];
+                ARPlane targetPlane = availablePlanes[Random.Range(0, availablePlanes.Count)];
                 Vector3 spawnPos = GetRandomPositionOnPlane(targetPlane);
 
                 if (spawnPos != Vector3.zero)
@@ -61,36 +61,53 @@ namespace ParkSeyang
             Debug.Log($"[ARObjectSpawner] {currentSpawned}개의 오염물 생성이 완료되었습니다.");
         }
 
-        private List<ARPlane> GetHorizontalPlanes()
+        private List<ARPlane> GetAvailablePlanes()
         {
-            List<ARPlane> horizontalPlanes = new List<ARPlane>();
+            List<ARPlane> planes = new List<ARPlane>();
             foreach (var plane in planeManager.trackables)
             {
-                if (plane.alignment == PlaneAlignment.HorizontalUp)
+                // 수평(바닥) 및 수직(벽) 평면 모두 포함
+                if (plane.alignment == PlaneAlignment.HorizontalUp || plane.alignment == PlaneAlignment.Vertical)
                 {
-                    horizontalPlanes.Add(plane);
+                    planes.Add(plane);
                 }
             }
-            return horizontalPlanes;
+            return planes;
         }
 
         private Vector3 GetRandomPositionOnPlane(ARPlane plane)
         {
             // 평면의 중심에서 랜덤한 오프셋 계산 (단순화된 바운더리 체크)
             float randomX = Random.Range(-plane.extents.x * 0.8f, plane.extents.x * 0.8f);
-            float randomZ = Random.Range(-plane.extents.y * 0.8f, plane.extents.y * 0.8f);
+            float randomY = Random.Range(-plane.extents.y * 0.8f, plane.extents.y * 0.8f);
 
-            Vector3 localPos = new Vector3(randomX, 0, randomZ);
+            // ARPlane의 로컬 좌표계에서 Z는 0입니다. (extents.x, extents.y가 가로 세로)
+            Vector3 localPos = new Vector3(randomX, 0, randomY);
             Vector3 worldPos = plane.transform.TransformPoint(localPos);
-            worldPos.y += spawnHeightOffset;
+            
+            // [개선] 평면의 노멀(transform.up) 방향으로 살짝 띄움 (허공 방지 및 Z-Fighting 방지)
+            worldPos += plane.transform.up * spawnHeightOffset;
 
             return worldPos;
         }
 
         private void SpawnSingleContamination(Vector3 position, ARPlane plane)
         {
-            // Quad 메쉬가 바닥에 눕도록 X축으로 90도 회전시킵니다.
-            Quaternion spawnRotation = Quaternion.Euler(90f, Random.Range(0f, 360f), 0f);
+            // [핵심] 평면의 노멀 방향에 따라 회전값을 결정합니다.
+            Quaternion spawnRotation;
+            Vector3 normal = plane.transform.up;
+
+            if (plane.alignment == PlaneAlignment.Vertical)
+            {
+                // 벽면: 노멀 방향을 정면으로 하고, 위쪽 방향을 세계 공간의 Up으로 고정하여 벽에 정렬
+                spawnRotation = Quaternion.LookRotation(normal, Vector3.up);
+            }
+            else
+            {
+                // 바닥: 노멀 방향(하늘)을 정면으로 하고, 위쪽 방향을 세계 공간의 Forward로 설정
+                spawnRotation = Quaternion.LookRotation(normal, Vector3.forward);
+            }
+
             GameObject obj = Instantiate(contaminationPrefab, position, spawnRotation);
 
             // AR Anchor를 추가하여 현실 공간 좌표에 고정
