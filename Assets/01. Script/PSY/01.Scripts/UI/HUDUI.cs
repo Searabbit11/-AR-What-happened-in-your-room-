@@ -37,6 +37,27 @@ namespace ParkSeyang
             }
         }
 
+        private void OnEnable()
+        {
+            // [추가] 점수 변경 이벤트 구독
+            if (GameStatusController.Instance != null)
+            {
+                GameStatusController.Instance.OnScoreChanged += UpdateScoreText;
+                
+                // 초기 점수 설정
+                UpdateScoreText(GameStatusController.Instance.CurrentScore);
+            }
+        }
+
+        private void OnDisable()
+        {
+            // [추가] 이벤트 구독 해제 (메모리 누수 방지)
+            if (GameStatusController.IsInitialized == true && GameStatusController.Instance != null)
+            {
+                GameStatusController.Instance.OnScoreChanged -= UpdateScoreText;
+            }
+        }
+
         public override void Open()
         {
             base.Open();
@@ -123,9 +144,8 @@ namespace ParkSeyang
 
             if (timerText != null)
             {
-                int minutes = Mathf.FloorToInt(currentRemainingTime / 60f);
-                int seconds = Mathf.FloorToInt(currentRemainingTime % 60f);
-                timerText.text = $"{minutes:00}:{seconds:00}";
+                // [변경] 분:초 형식 대신 초 단위 정수(150, 149...)로 표시
+                timerText.text = Mathf.CeilToInt(currentRemainingTime).ToString();
             }
         }
 
@@ -136,16 +156,36 @@ namespace ParkSeyang
 
             Debug.Log("Game Time Up!");
             
-            // TODO: 결과 UI(ResultUI) 활성화 로직 추가
+            // [추가] 오염물 스폰 중단 및 정리
+            var spawner = Object.FindAnyObjectByType<ARObjectSpawner>();
+            if (spawner != null)
+            {
+                spawner.StopSpawningAndClear();
+            }
+
+            // 결과 UI(ResultUI) 활성화
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetUIActive(UIType.Result, true);
             }
         }
 
+        private void UpdateScoreText(int newScore)
+        {
+            if (scoreText != null)
+            {
+                // [표준 준수] 점수를 6자리 숫자로 표시 (예: 000,100)
+                scoreText.text = $"Score: {newScore:D6}";
+            }
+        }
+
         public override void Refresh()
         {
-            // 데이터 갱신 로직
+            // 데이터 갱신 로직 (필요 시 점수 및 시간 동기화)
+            if (GameStatusController.Instance != null)
+            {
+                UpdateScoreText(GameStatusController.Instance.CurrentScore);
+            }
         }
     }
 }

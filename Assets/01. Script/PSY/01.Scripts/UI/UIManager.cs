@@ -175,17 +175,18 @@ namespace ParkSeyang
             {
                 if (ui == null) continue;
 
-                // 로딩 중일 때 로딩 UI만 표시
-                if (ui.UIType == UIType.Loading)
+                // [핵심] 로딩 중일 때는 로딩 UI만 표시하고 나머지는 모두 닫음
+                if (isCurrentlyLoading == true)
                 {
-                    if (isCurrentlyLoading == true) ui.Open();
+                    if (ui.UIType == UIType.Loading) ui.Open();
                     else ui.Close();
                     continue;
                 }
 
+                // 로딩이 아닐 때 각 씬별 UI 설정
                 if (isTitleScene == true)
                 {
-                    // 로그인/타이틀 씬에서는 TitleUI 우선 (LoginUI는 버튼 클릭 시 활성화됨)
+                    // 로그인/타이틀 씬에서는 TitleUI 우선
                     if (ui.UIType == UIType.Title) ui.Open();
                     else ui.Close();
                 }
@@ -197,8 +198,8 @@ namespace ParkSeyang
                 }
                 else if (isGameScene == true)
                 {
-                    // 인게임에서는 HUD와 스캔 UI 표시
-                    if (ui.UIType == UIType.HUD || ui.UIType == UIType.ARPlaneScan) ui.Open();
+                    // 인게임 씬 진입 시 ARPlaneScanUI를 우선 표시 (HUD는 스캔 완료 후 활성화됨)
+                    if (ui.UIType == UIType.ARPlaneScan) ui.Open();
                     else ui.Close();
                 }
                 else

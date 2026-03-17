@@ -3,6 +3,13 @@ using UnityEngine;
 
 namespace ParkSeyang
 {
+    public enum DifficultyLevel
+    {
+        Easy,
+        Normal,
+        Hard
+    }
+
     /// <summary>
     /// 게임의 실시간 데이터(물 잔량, 점수, 시간)를 관리하는 중앙 정보 허브입니다.
     /// 데이터가 변경될 때마다 등록된 옵저버(UI 등)에게 이벤트를 전파합니다.
@@ -17,6 +24,9 @@ namespace ParkSeyang
         public float WaterGauge => waterGauge;
         public int CurrentScore => currentScore;
         public float GameTimer => gameTimer;
+
+        // [추가] 로비에서 선택한 난이도를 전역적으로 관리합니다.
+        public DifficultyLevel SelectedDifficulty { get; set; } = DifficultyLevel.Easy;
         #endregion
 
         #region 데이터 변경 이벤트 (Observer)

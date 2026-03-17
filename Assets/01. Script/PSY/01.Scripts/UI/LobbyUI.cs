@@ -135,6 +135,12 @@ namespace ParkSeyang
         {
             Debug.Log($"[LobbyUI] Difficulty {difficultyIndex} Selected. Transitioning to Game Scene.");
 
+            // [추가] 선택한 난이도를 전역 시스템에 저장
+            if (GameStatusController.Instance != null)
+            {
+                GameStatusController.Instance.SelectedDifficulty = (DifficultyLevel)difficultyIndex;
+            }
+
             if (GameSceneManager.Instance != null)
             {
                 if (UIManager.Instance != null)
