@@ -649,6 +649,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &858310282 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3450648468144202318, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
+  m_PrefabInstance: {fileID: 1617583754}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
 --- !u!114 &863663679 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3531139490227231186, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
@@ -660,6 +671,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &867308308
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 867308310}
+  - component: {fileID: 867308309}
+  m_Layer: 0
+  m_Name: FirebaseFirestoreManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &867308309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867308308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba98b1e6ed8387f45b2c23ebbe8abcc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JSH.FirebaseFirestoreManager
+--- !u!4 &867308310
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867308308}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1492.2649, y: -0.00005, z: 379.9743}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &901022347 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1700649050398066121, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
@@ -893,6 +948,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1179832079 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2707831565540495987, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
+  m_PrefabInstance: {fileID: 1617583754}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
 --- !u!1 &1229412714 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8069339694339503175, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
@@ -1381,6 +1447,50 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4768444671416087999, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
   m_PrefabInstance: {fileID: 8712489259286039490}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1614822963
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1614822965}
+  - component: {fileID: 1614822964}
+  m_Layer: 0
+  m_Name: FirebaseAuthManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1614822964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1614822963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eed0da450fb844bda374f66dfc74f8eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JSH.FirebaseAuthManager
+--- !u!4 &1614822965
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1614822963}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1492.2649, y: -0.00005, z: 379.9743}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1617583754
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1474,6 +1584,10 @@ PrefabInstance:
       value: SignUpButton
       objectReference: {fileID: 0}
     - target: {fileID: 1715658950929471638, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
+      propertyPath: idInput
+      value: 
+      objectReference: {fileID: 1179832079}
+    - target: {fileID: 1715658950929471638, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
       propertyPath: emailInput
       value: 
       objectReference: {fileID: 0}
@@ -1492,7 +1606,7 @@ PrefabInstance:
     - target: {fileID: 1715658950929471638, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
       propertyPath: passwordInput
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 858310282}
     - target: {fileID: 1715658950929471638, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
       propertyPath: registerButton
       value: 
@@ -2308,5 +2422,7 @@ SceneRoots:
   - {fileID: 1075000276}
   - {fileID: 14455161}
   - {fileID: 1050415886}
-  - {fileID: 1454596193}
   - {fileID: 33155178}
+  - {fileID: 867308310}
+  - {fileID: 1614822965}
+  - {fileID: 1454596193}
