@@ -48,11 +48,7 @@ namespace ParkSeyang
         {
             if (isInitialized == false) return;
             
-            // [입력] 스페이스바 또는 터치/클릭 시 발사 제어 (상황에 따라 InputSystem 연동 권장)
-            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-            {
-                ToggleSpray();
-            }
+            // [모바일 최적화] 키보드 입력 체크를 제거하고 UI 버튼 이벤트를 통해 제어합니다.
 
             if (isSpraying == true)
             {
@@ -146,7 +142,7 @@ namespace ParkSeyang
         public void ToggleSpray()
         {
             // [개선] 물이 0.1% 이하이고 충전 범위 내에 있을 때 -> 충전 모드 토글
-            if (currentWaterAmount <= 0.1f && InGameSystem.IsInitialized == true && InGameSystem.Instance.IsNearWaterTank == true)
+            if (currentWaterAmount <= 0.1f && InGameSystem.Instance != null && InGameSystem.Instance.IsNearWaterTank == true)
             {
                 InGameSystem.Instance.IsRefilling = !InGameSystem.Instance.IsRefilling;
                 Debug.Log($"[WaterGun] Refilling Mode: {InGameSystem.Instance.IsRefilling}");
@@ -154,7 +150,7 @@ namespace ParkSeyang
             }
 
             // 일반 발사 제어 (충전 중에는 발사 불가)
-            if (InGameSystem.IsInitialized == true && InGameSystem.Instance.IsRefilling == true) return;
+            if (InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == true) return;
 
             if (isSpraying == false && currentWaterAmount <= 0) return;
 
@@ -162,14 +158,18 @@ namespace ParkSeyang
             else StopSpraying();
         }
 
-        private void StartSpraying()
+        public void StartSpraying()
         {
             if (CleanupSystem.IsInitialized == false) return;
+            
+            // 물이 없거나 충전 중이면 발사 불가
+            if (currentWaterAmount <= 0 || (InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == true)) return;
+
             isSpraying = true;
             CleanupSystem.Instance.StartSpraying(owner, muzzlePoint, targetPoint);
         }
 
-        private void StopSpraying()
+        public void StopSpraying()
         {
             isSpraying = false;
             if (CleanupSystem.IsInitialized == true)
@@ -187,7 +187,7 @@ namespace ParkSeyang
             SyncWaterToHub();
 
             // [개선] 물이 가득 차면 충전 모드 자동 해제
-            if (currentWaterAmount >= maxWaterAmount && InGameSystem.IsInitialized == true)
+            if (currentWaterAmount >= maxWaterAmount && InGameSystem.Instance != null)
             {
                 InGameSystem.Instance.IsRefilling = false;
             }

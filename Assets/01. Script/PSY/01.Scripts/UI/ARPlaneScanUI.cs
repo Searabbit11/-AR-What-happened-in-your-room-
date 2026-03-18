@@ -55,22 +55,21 @@ namespace ParkSeyang
             }
         }
 
-        private void UpdateScanDisplay(float horizonProgress, float verticalProgress)
+        private void UpdateScanDisplay(float horizonProgress)
         {
             if (isScanFinished == true)
             {
                 return;
             }
 
-            float totalProgress = (horizonProgress + verticalProgress) * 0.5f;
-            int percentage = Mathf.RoundToInt(totalProgress * PercentageMultiplier);
+            int percentage = Mathf.RoundToInt(horizonProgress * PercentageMultiplier);
 
             if (progressValueText != null)
             {
                 progressValueText.text = $"지형 스캔 진행률: {percentage}%";
             }
 
-            UpdateGuideMessage(horizonProgress, verticalProgress);
+            UpdateGuideMessage(horizonProgress);
 
             // 모든 조건 충족 시 즉시 스캔 완료 처리
             if (scanProvider.IsScanRequirementMet() == true)
@@ -79,24 +78,16 @@ namespace ParkSeyang
             }
         }
 
-        private void UpdateGuideMessage(float horizonProgress, float verticalProgress)
+        private void UpdateGuideMessage(float horizonProgress)
         {
             if (guideInstructionText == null || scanProvider.IsScanRequirementMet() == true)
             {
                 return;
             }
 
-            if (horizonProgress < CompletionThreshold && verticalProgress < CompletionThreshold)
+            if (horizonProgress < CompletionThreshold)
             {
-                guideInstructionText.text = "주변의 바닥과 벽을 골고루 비춰주세요.";
-            }
-            else if (horizonProgress < CompletionThreshold)
-            {
-                guideInstructionText.text = "바닥 면적을 조금 더 스캔해주세요.";
-            }
-            else if (verticalProgress < CompletionThreshold)
-            {
-                guideInstructionText.text = "벽면 면적을 조금 더 스캔해주세요.";
+                guideInstructionText.text = "주변의 바닥을 골고루 비춰주세요.";
             }
         }
 

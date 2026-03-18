@@ -12,19 +12,21 @@ namespace ParkSeyang
         [Header("지형 스캔 설정")]
         [SerializeField] private ARPlaneManager planeManager;
 
+        [Header("시각적 보정")]
+        [Tooltip("평면 프리팹이 바닥과 밀착되어 보이도록 아래로 내리는 오프셋 값입니다.")]
+        [SerializeField] private float planeVisualOffset = -0.02f;
+
         [Header("스캔 목표 영역 (평방 미터)")]
         [SerializeField] private float targetHorizontalArea = 3.0f;
-        [SerializeField] private float targetVerticalArea = 2.0f;
 
         [Header("AABB 그룹화 설정")]
         [Tooltip("두 평면이 이 거리 이내에 있으면 같은 그룹으로 묶습니다.")]
         [SerializeField] private float groupingDistance = 0.1f;
 
-        // 진행률 업데이트 이벤트: (수평 진행률 0~1, 수직 진행률 0~1)
-        public event Action<float, float> OnScanProgressUpdated;
+        // 진행률 업데이트 이벤트: (수평 진행률 0~1)
+        public event Action<float> OnScanProgressUpdated;
 
         private float currentHorizontalArea = 0.0f;
-        private float currentVerticalArea = 0.0f;
 
         private void Awake()
         {
@@ -53,12 +55,31 @@ namespace ParkSeyang
 
         private void HandleTrackablesChanged(ARTrackablesChangedEventArgs<ARPlane> args)
         {
+            // [추가] 새로 감지되거나 업데이트된 평면들에 시각적 오프셋 적용
+            foreach (var plane in args.added) ApplyVisualOffset(plane);
+            foreach (var plane in args.updated) ApplyVisualOffset(plane);
+
             // 면적 계산 업데이트
             UpdateTotalAreaAABB();
             NotifyProgress();
 
-            // 계산된 면적에 따라 개별 스캔 모드(수평/수직)를 동적으로 제어합니다.
+            // 계산된 면적에 따라 스캔 모드를 제어합니다 (바닥 전용).
             UpdateDetectionMode();
+        }
+
+        /// <summary>
+        /// 평면의 자식 오브젝트(Visual)를 설정된 오프셋만큼 아래로 내립니다.
+        /// </summary>
+        private void ApplyVisualOffset(ARPlane plane)
+        {
+            if (plane == null) return;
+
+            // ARPlane의 자식들(MeshRenderer 등 비주얼 요소)을 모두 찾아 오프셋 적용
+            foreach (Transform child in plane.transform)
+            {
+                // 로컬 좌표계에서 Y축(노멀 방향) 아래로 이동
+                child.localPosition = new Vector3(0, planeVisualOffset, 0);
+            }
         }
 
         private void UpdateDetectionMode()
@@ -69,27 +90,16 @@ namespace ParkSeyang
             }
 
             bool isHorizontalComplete = currentHorizontalArea >= targetHorizontalArea;
-            bool isVerticalComplete = currentVerticalArea >= targetVerticalArea;
 
-            if (isHorizontalComplete == true && isVerticalComplete == true)
+            if (isHorizontalComplete == true)
             {
-                // 둘 다 달성 시 전체 스캔 중단
+                // 목표 달성 시 스캔 중단
                 SetScanActive(false);
-            }
-            else if (isHorizontalComplete == true)
-            {
-                // 수평만 달성 시 수직 평면만 감지하도록 설정
-                planeManager.requestedDetectionMode = PlaneDetectionMode.Vertical;
-            }
-            else if (isVerticalComplete == true)
-            {
-                // 수직만 달성 시 수평 평면만 감지하도록 설정
-                planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal;
             }
             else
             {
-                // 둘 다 미달성 시 전체 감지 유지
-                planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
+                // 미달성 시 수평 평면만 감지
+                planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal;
             }
         }
 
@@ -121,7 +131,7 @@ namespace ParkSeyang
             List<ARPlane> activePlanes = new List<ARPlane>();
             foreach (var plane in planeManager.trackables)
             {
-                if (plane != null && plane.trackingState != TrackingState.None)
+                if (plane != null && plane.trackingState != TrackingState.None && IsHorizontal(plane) == true)
                 {
                     activePlanes.Add(plane);
                 }
@@ -130,7 +140,6 @@ namespace ParkSeyang
             if (activePlanes.Count == 0)
             {
                 currentHorizontalArea = 0f;
-                currentVerticalArea = 0f;
                 return;
             }
 
@@ -143,7 +152,6 @@ namespace ParkSeyang
             List<List<ARPlane>> groups = GroupNearbyPlanes(activePlanes, planeBoundsMap);
 
             float horizontalValue = 0.0f;
-            float verticalValue = 0.0f;
 
             foreach (var group in groups)
             {
@@ -151,25 +159,11 @@ namespace ParkSeyang
 
                 Bounds combinedBounds = CalculateCombinedBounds(group, planeBoundsMap);
                 
-                bool isHorizontal = group.Any(IsHorizontal);
-                bool isVertical = group.Any(IsVertical);
-
-                if (isHorizontal == true)
-                {
-                    horizontalValue += combinedBounds.size.x * combinedBounds.size.z;
-                }
-                
-                if (isVertical == true)
-                {
-                    float areaXZ = combinedBounds.size.x * combinedBounds.size.z;
-                    float areaXY = combinedBounds.size.x * combinedBounds.size.y;
-                    float areaZY = combinedBounds.size.z * combinedBounds.size.y;
-                    verticalValue += Mathf.Max(areaXZ, areaXY, areaZY);
-                }
+                // 그룹 내 수평 평면이 있는지 확인 (이미 activePlanes에서 필터링됨)
+                horizontalValue += combinedBounds.size.x * combinedBounds.size.z;
             }
 
             currentHorizontalArea = horizontalValue;
-            currentVerticalArea = verticalValue;
         }
 
         private List<List<ARPlane>> GroupNearbyPlanes(List<ARPlane> planeList, Dictionary<TrackableId, Bounds> boundsDataMap)
@@ -199,10 +193,10 @@ namespace ParkSeyang
                     {
                         if (visitedPlaneIds.Contains(otherPlane.trackableId)) continue;
                         
-                        // [수정] 평면 타입(수평/수직)뿐만 아니라, 실제 바라보는 방향(Normal)이 유사한지 확인
-                        if (IsHorizontal(targetPlane) != IsHorizontal(otherPlane)) continue;
+                        // 바닥 평면끼리만 그룹화
+                        if (IsHorizontal(otherPlane) == false) continue;
                         
-                        // 노멀 방향이 90도 이상 차이나면(Dot < 0.9) 다른 그룹으로 분류 (ㄱ자 벽면 합침 방지)
+                        // 노멀 방향 확인
                         float dot = Vector3.Dot(targetPlane.transform.up, otherPlane.transform.up);
                         if (dot < 0.9f) continue;
 
@@ -242,13 +236,12 @@ namespace ParkSeyang
         private void NotifyProgress()
         {
             float horizontalProgress = Mathf.Clamp01(currentHorizontalArea / targetHorizontalArea);
-            float verticalProgress = Mathf.Clamp01(currentVerticalArea / targetVerticalArea);
-            OnScanProgressUpdated?.Invoke(horizontalProgress, verticalProgress);
+            OnScanProgressUpdated?.Invoke(horizontalProgress);
         }
 
         public bool IsScanRequirementMet()
         {
-            return currentHorizontalArea >= targetHorizontalArea && currentVerticalArea >= targetVerticalArea;
+            return currentHorizontalArea >= targetHorizontalArea;
         }
 
         private bool IsHorizontal(ARPlane targetPlane) => targetPlane.alignment == PlaneAlignment.HorizontalUp || targetPlane.alignment == PlaneAlignment.HorizontalDown;

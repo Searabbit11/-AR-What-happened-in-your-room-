@@ -20,8 +20,8 @@ namespace ParkSeyang
         [SerializeField] private GameObject loginContent;
 
         [Header("Input Components (Legacy)")]
-        [SerializeField] private InputField emailInput;      // 레거시 InputField 지원
-        [SerializeField] private InputField passwordInput;   // 레거시 InputField 지원
+        [SerializeField] private TMP_InputField emailInput;      // 레거시 InputField 지원
+        [SerializeField] private TMP_InputField passwordInput;   // 레거시 InputField 지원
 
         [Header("Buttons")]
         [SerializeField] private Button loginButton;
