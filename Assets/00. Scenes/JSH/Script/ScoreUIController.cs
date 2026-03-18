@@ -9,8 +9,15 @@ namespace JSH
 
     public sealed class ScoreUIController : MonoBehaviour
     {
+        public static ScoreUIController Instance { get; private set; }
+
         [Header("Ranking Display (TMP)")]
         [SerializeField] private TMP_Text rankingBoardText;
+
+        private void Awake()
+        {
+            if (Instance == null) Instance = this;
+        }
 
         private void Start()
         {

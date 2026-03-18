@@ -105,10 +105,10 @@ namespace ParkSeyang
             if (success == true)
             {
                 // [가이드 반영] 회원가입 성공 시 자동 로그인되므로, 강제로 로그아웃하여 수동 로그인을 유도합니다.
-                if (JSH.FirebaseAuthManager.Instance != null)
-                {
-                    JSH.FirebaseAuthManager.Instance.SignOut();
-                }
+                //if (JSH.FirebaseAuthManager.Instance != null)
+                //{
+                //    JSH.FirebaseAuthManager.Instance.SignOut();
+                //}
 
                 // UI 피드백: 성공 메시지 출력 및 비밀번호 필드 정리
                 if (statusText != null)

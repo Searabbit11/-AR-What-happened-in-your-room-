@@ -1,13 +1,14 @@
-using System.Collections;
-using TMPro;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Cysharp.Threading.Tasks;
+using System.Threading;
 
 namespace ParkSeyang
 {
     /// <summary>
     /// 로딩 씬에서 유저 정보를 불러오는 시각적 연출을 담당하며, 완료 후 로비로 이동하는 UI 클래스입니다.
-    /// Open() 시점에 연출을 시작하여 씬 전환 타이밍과 동기화합니다.
+    /// Open() 시점에 연출 및 데이터 로딩을 시작합니다.
     /// </summary>
     public class LoadingUI : BaseUI
     {
@@ -19,72 +20,79 @@ namespace ParkSeyang
         [SerializeField] private Animator loadingTextAnimator;
 
         [Header("Settings")]
-        [SerializeField] private float loadingDuration = 2.0f; 
+        [SerializeField] private float minLoadingDuration = 1.0f; // 최소 연출 시간 (너무 빨리 끝나면 어색하므로)
 
-        // [변경] Start에서는 초기화만 수행합니다.
+        private CancellationTokenSource _cts;
+
         protected override void Start()
         {
             base.Start();
         }
 
         /// <summary>
-        /// 데이터 로딩 연출 및 실제 데이터 로딩을 수행하는 코루틴입니다.
+        /// 데이터 로딩 및 연출 프로세스를 통합하여 처리합니다.
         /// </summary>
-        private IEnumerator RoutineLoadingProcess()
+        private async UniTask LoadingProcessAsync(CancellationToken token)
         {
-            float elapsedTime = 0f;
+            Debug.Log("[LoadingUI] Loading sequence started.");
 
-            LoadUserData();
+            // 1. 최소 연출 시간 보장을 위한 타이머 시작
+            var minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), cancellationToken: token);
 
-            // [변경] 텍스트 업데이트 로직 제거, 애니메이션 시간에 맞춰 대기
-            while (elapsedTime < loadingDuration)
-            {
-                elapsedTime += Time.unscaledDeltaTime;
-                yield return null;
-            }
+            // 2. 실제 유저 데이터 로딩 시작
+            var dataLoadingTask = UserDataManager.Instance.LoadUserDataAsync();
 
-            yield return new WaitForSecondsRealtime(0.5f);
+            // 3. 두 작업이 모두 완료될 때까지 대기 (데이터 로딩 + 최소 연출 시간)
+            await UniTask.WhenAll(minWaitTask, dataLoadingTask);
 
-            // 로비로 이동
+            Debug.Log("[LoadingUI] Loading sequence completed. Transitioning to Lobby...");
+
+            // 로비 씬으로 이동
             if (GameSceneManager.Instance != null)
             {
                 GameSceneManager.Instance.ToLobby();
             }
             else
             {
+                // Fallback (매니저가 없을 경우)
                 UnityEngine.SceneManagement.SceneManager.LoadScene("02_TestLobbyScene");
             }
 
-            // [핵심] 모든 연출과 이동이 끝난 후에야 UI를 닫습니다.
+            // [핵심] 모든 연출과 이동이 끝난 후 UI 비활성화
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetUIActive(UIType.Loading, false);
             }
         }
 
-        private void LoadUserData() => 
-            Debug.Log("User data loading sequence initialized...");
-
         // --- BaseUI 추상 메서드 구현 ---
 
-        /// <summary>
-        /// UI가 활성화될 때(로딩 시작 시) 연출 코루틴을 실행합니다.
-        /// </summary>
         public override void Open()
         {
             gameObject.SetActive(true);
             
-            // 기존에 돌고 있던 루틴이 있다면 중지하고 새로 시작 (중복 실행 방지)
-            StopAllCoroutines();
-            StartCoroutine(RoutineLoadingProcess());
+            // 기존 작업 취소 후 새로 시작
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
+
+            LoadingProcessAsync(_cts.Token).Forget();
         }
 
         public override void Close()
         {
-            StopAllCoroutines();
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = null;
             gameObject.SetActive(false);
         }
 
         public override void Refresh() { }
+
+        protected virtual void OnDestroy()
+        {
+            _cts?.Cancel();
+            _cts?.Dispose();
+        }
     }
 }
