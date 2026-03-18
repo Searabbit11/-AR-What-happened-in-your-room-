@@ -6,9 +6,9 @@ namespace ParkSeyang
 {
     /// <summary>
     /// 플레이어의 물총 기능을 담당하는 클래스입니다.
-    /// 물의 수량 관리(GameStatusController 위임)와 Raycast 로직을 수행합니다.
+    /// ICleanDetector 인터페이스를 구현하여 시스템 내에서 정식 세척 도구로 인정받습니다.
     /// </summary>
-    public class WaterGun : MonoBehaviour
+    public class WaterGun : MonoBehaviour, ICleanDetector
     {
         [Header("Beam Settings")]
         [SerializeField] private Transform muzzlePoint;    
@@ -18,6 +18,10 @@ namespace ParkSeyang
 
         [Header("Cleaning Settings")]
         [SerializeField] private float cleaningPower = 1.0f; 
+        
+        [Header("Debug Info (Read Only)")]
+        [Tooltip("런타임에 생성된 WaterBeam에서 자동으로 참조를 가져옵니다.")]
+        [SerializeField] private CleanupHitBox hitBox; 
 
         [Header("Water Settings")]
         [SerializeField] private float currentWaterAmount = 100f; 
@@ -28,6 +32,11 @@ namespace ParkSeyang
         private Transform targetPoint;     
         private bool isSpraying = false;
         private bool isInitialized = false;
+
+        #region ICleanDetector 구현 필드 및 프로퍼티
+        public ICleanAgent Owner => owner;
+        public LayerMask DetectionLayer => hitLayers;
+        #endregion
 
         public float CurrentWater => currentWaterAmount;
         public float MaxWater => maxWaterAmount;
@@ -40,22 +49,45 @@ namespace ParkSeyang
         private IEnumerator RoutineInitialize()
         {
             yield return null;
-            InitializeWaterGun();
+            Initialize(owner); // 인터페이스 방식의 초기화 호출
+        }
+
+        public void Initialize(ICleanAgent ownerAgent)
+        {
+            // [검증] 주인 정보 확보
+            owner = ownerAgent ?? GetComponentInParent<ICleanAgent>() ?? GetComponent<ICleanAgent>();
+
+            if (owner == null)
+            {
+                Debug.LogError($"[WaterGun] CRITICAL ERROR: ICleanAgent not found on {gameObject.name}.");
+            }
+
+            if (muzzlePoint == null)
+            {
+                Debug.LogError($"[WaterGun] CRITICAL ERROR: Muzzle Point is NOT assigned in the inspector!");
+            }
+
+            if (targetPoint == null)
+            {
+                GameObject dummy = new GameObject($"WaterBeam_TargetPoint_{gameObject.name}");
+                targetPoint = dummy.transform;
+                targetPoint.SetParent(transform);
+            }
+
+            isInitialized = true;
+            Debug.Log($"[WaterGun] {gameObject.name} initialization completed via ICleanDetector.");
         }
 
         private void Update()
         {
             if (isInitialized == false) return;
             
-            // [수정] 화면 전체 터치 감지 로직을 제거했습니다. 
-            // 이제 오직 HUDUI의 버튼 클릭을 통해서만 제어됩니다.
-
             if (isSpraying == true)
             {
                 if (currentWaterAmount <= 0)
                 {
                     currentWaterAmount = 0;
-                    StopSpraying();
+                    DisableDetection();
                     return;
                 }
 
@@ -65,38 +97,12 @@ namespace ParkSeyang
             }
         }
 
-        /// <summary>
-        /// 현재 물 잔량을 게임 시스템 허브(GameStatusController)에 동기화합니다.
-        /// </summary>
         private void SyncWaterToHub()
         {
             if (GameStatusController.IsInitialized == true)
             {
                 GameStatusController.Instance.UpdateWater(currentWaterAmount);
             }
-        }
-
-        private void InitializeWaterGun()
-        {
-            owner = GetComponentInParent<ICleanAgent>();
-            if (owner == null) owner = GetComponent<ICleanAgent>();
-
-            if (owner == null)
-            {
-                Debug.LogError($"[WaterGun Error] {gameObject.name} 또는 부모에게 ICleanAgent가 없습니다.");
-            }
-
-            if (muzzlePoint == null)
-            {
-                muzzlePoint = transform.Find("Muzzle");
-                if (muzzlePoint == null) muzzlePoint = transform.GetComponentInChildren<Transform>().Find("Muzzle");
-            }
-
-            GameObject dummy = new GameObject("WaterBeam_TargetPoint");
-            targetPoint = dummy.transform;
-            targetPoint.SetParent(transform);
-
-            isInitialized = true;
         }
 
         private void UpdateTargetPosition()
@@ -109,17 +115,14 @@ namespace ParkSeyang
             {
                 targetPoint.position = hit.point;
 
-                if (CleanupSystem.IsInitialized == true && CleanupSystem.Instance.HasCleanable(hit.collider) == true)
+                if (isSpraying == true && hitBox == null)
                 {
-                    ICleanable target = CleanupSystem.Instance.GetCleanable(hit.collider);
-                    CleanupEvent cleanEvent = new CleanupEvent
-                    {
-                        Sender = owner,
-                        Receiver = target,
-                        Power = cleaningPower * Time.deltaTime,
-                        HitPosition = hit.point
-                    };
-                    CleanupSystem.Instance.InvokeCleanEvent(cleanEvent);
+                    hitBox = GetComponentInChildren<CleanupHitBox>();
+                }
+
+                if (hitBox != null)
+                {
+                    hitBox.CheckHit(hit.collider, hit.point);
                 }
             }
             else
@@ -128,66 +131,54 @@ namespace ParkSeyang
             }
         }
 
-        /// <summary>
-        /// UI 버튼 클릭 시 호출되어 발사 상태를 토글하거나 충전을 시작합니다.
-        /// </summary>
         public void ToggleSpray()
         {
             if (InGameSystem.Instance == null) return;
 
-            // 1. 이미 충전 중이라면, 버튼을 눌렀을 때 충전을 중단합니다.
             if (InGameSystem.Instance.IsRefilling == true)
             {
                 InGameSystem.Instance.IsRefilling = false;
-                Debug.Log("[WaterGun] 충전 수동 중단");
                 return;
             }
 
-            // 2. [기획 요건] 물게이지가 0%이고 물탱크 범위 내에 있을 때 버튼 터치 시 -> 충전 시작
             if (currentWaterAmount <= 0.1f && InGameSystem.Instance.IsNearWaterTank == true)
             {
                 InGameSystem.Instance.IsRefilling = true;
-                Debug.Log("[WaterGun] 충전 시작");
                 return;
             }
 
-            // 3. 일반 발사 토글 (한 번 누르면 시작, 다시 누르면 중지)
-            if (isSpraying == true)
-            {
-                StopSpraying();
-            }
-            else
-            {
-                // 물이 있을 때만 발사 시작
-                if (currentWaterAmount > 0)
-                {
-                    StartSpraying();
-                }
-            }
+            if (isSpraying == true) DisableDetection();
+            else if (currentWaterAmount > 0) EnableDetection();
         }
 
-        public void StartSpraying()
+        #region ICleanDetector 활성화/비활성화 구현
+        public void EnableDetection()
         {
             if (CleanupSystem.IsInitialized == false) return;
-            
             if (currentWaterAmount <= 0 || (InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == true)) return;
 
             isSpraying = true;
+            hitBox = null; 
+            
             CleanupSystem.Instance.StartSpraying(owner, muzzlePoint, targetPoint);
         }
 
-        public void StopSpraying()
+        public void DisableDetection()
         {
             isSpraying = false;
+            if (hitBox != null)
+            {
+                hitBox.SetActive(false);
+                hitBox = null;
+            }
+
             if (CleanupSystem.IsInitialized == true)
             {
                 CleanupSystem.Instance.StopSpraying(owner);
             }
         }
+        #endregion
 
-        /// <summary>
-        /// 물을 충전합니다. (WaterTank 등에서 호출)
-        /// </summary>
         public void FillWater(float amount)
         {
             currentWaterAmount = Mathf.Min(currentWaterAmount + amount, maxWaterAmount);

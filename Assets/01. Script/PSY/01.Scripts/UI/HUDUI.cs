@@ -7,7 +7,8 @@ using System.Collections;
 namespace ParkSeyang
 {
     /// <summary>
-    /// 하드웨어 터치(Touchscreen)를 직접 감시하여 버튼 영역 내 입력을 판정하는 모바일 최적화 HUD입니다.
+    /// 하드웨어 터치(Touchscreen)와 버튼 클릭을 모두 지원하며, 
+    /// WaterGun의 ToggleSpray를 정확히 호출하는 모바일 최적화 HUD입니다.
     /// </summary>
     public class HUDUI : BaseUI
     {
@@ -25,7 +26,7 @@ namespace ParkSeyang
         [SerializeField] private TMP_Text scoreText;
 
         [Header("Water System Settings")]
-        [SerializeField] private Button waterButton; // 영역 판정용 참조
+        [SerializeField] private Button waterButton; 
         [SerializeField] private TMP_Text waterButtonText;
         [SerializeField] private Image waterGaugeFill;
         [SerializeField] private TMP_Text waterGaugeText;
@@ -39,6 +40,7 @@ namespace ParkSeyang
         private WaterGun cachedWaterGun;
         private RectTransform buttonRect;
         private Canvas rootCanvas;
+        private bool isGamePlaying = false;
 
         protected override void Awake()
         {
@@ -57,28 +59,38 @@ namespace ParkSeyang
 
         private void InitializeHUD()
         {
-            cachedWaterGun = Object.FindAnyObjectByType<WaterGun>();
-            // [수정] 기존 onClick은 보조 수단으로 유지하거나 제거 가능합니다.
+            FindWaterGun();
+
+            if (waterButton != null)
+            {
+                waterButton.onClick.RemoveAllListeners();
+                waterButton.onClick.AddListener(OnWaterButtonClicked);
+            }
+        }
+
+        private void FindWaterGun()
+        {
+            if (InGameSystem.Instance != null && InGameSystem.Instance.PlayerWaterGun != null)
+            {
+                cachedWaterGun = InGameSystem.Instance.PlayerWaterGun;
+            }
+            else
+            {
+                cachedWaterGun = Object.FindAnyObjectByType<WaterGun>();
+            }
         }
 
         private void Update()
         {
-            // 1. 조작 잠금 확인
             if (InGameSystem.Instance != null && InGameSystem.Instance.IsControlLocked == true) return;
-
-            // 2. 하드웨어 터치 입력 직접 체크
             HandleHardwareTouch();
         }
 
-        /// <summary>
-        /// Touchscreen 클래스를 사용하여 버튼 영역 내 터치를 직접 판정합니다.
-        /// </summary>
         private void HandleHardwareTouch()
         {
             Vector2 touchPos = Vector2.zero;
             bool wasTriggered = false;
 
-            // 모바일 터치 체크
             if (Touchscreen.current != null)
             {
                 var touch = Touchscreen.current.primaryTouch;
@@ -88,7 +100,6 @@ namespace ParkSeyang
                     wasTriggered = true;
                 }
             }
-            // 에디터 마우스 체크
             else if (Mouse.current != null)
             {
                 if (Mouse.current.leftButton.wasPressedThisFrame == true)
@@ -98,41 +109,42 @@ namespace ParkSeyang
                 }
             }
 
-            if (wasTriggered == true)
+            if (wasTriggered == true && IsPointInsideButton(touchPos) == true)
             {
-                // 터치 좌표가 버튼 영역 내부인지 판정
-                if (IsPointInsideButton(touchPos) == true)
-                {
-                    ExecuteWaterAction();
-                }
+                ExecuteWaterAction();
             }
         }
 
         private bool IsPointInsideButton(Vector2 screenPoint)
         {
             if (buttonRect == null) return false;
-
-            // ScreenSpace-Overlay인 경우 null을, Camera인 경우 해당 카메라를 전달합니다.
             Camera cam = (rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay) ? null : rootCanvas.worldCamera;
-            
             return RectTransformUtility.RectangleContainsScreenPoint(buttonRect, screenPoint, cam);
+        }
+
+        private void OnWaterButtonClicked()
+        {
+            ExecuteWaterAction();
         }
 
         private void ExecuteWaterAction()
         {
-            if (cachedWaterGun == null)
-            {
-                cachedWaterGun = InGameSystem.Instance?.PlayerWaterGun ?? Object.FindAnyObjectByType<WaterGun>();
-            }
+            if (InGameSystem.Instance != null && InGameSystem.Instance.IsControlLocked == true) return;
+
+            if (cachedWaterGun == null) FindWaterGun();
 
             if (cachedWaterGun != null)
             {
-                Debug.Log("[HUDUI] Hardware Touch Detected inside Button -> ToggleSpray()");
+                Debug.Log($"[HUDUI] Water Button Triggered -> Calling ToggleSpray on {cachedWaterGun.name}");
                 cachedWaterGun.ToggleSpray();
+            }
+            else
+            {
+                Debug.LogError("[HUDUI] Action Failed: WaterGun reference not found.");
             }
         }
 
-        #region UI Update Methods (기존 로직 유지)
+        #region UI Update & Events (Observer Callbacks)
         private void OnEnable()
         {
             if (GameStatusController.Instance != null)
@@ -164,6 +176,7 @@ namespace ParkSeyang
         {
             if (waterGaugeFill != null) waterGaugeFill.fillAmount = currentWater / 100f;
             if (waterGaugeText != null) waterGaugeText.text = $"{Mathf.CeilToInt(currentWater)}%";
+            
             if (InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == false)
             {
                 if (waterButtonText != null)
@@ -252,8 +265,9 @@ namespace ParkSeyang
 
         private void StartGame()
         {
+            isGamePlaying = true;
             if (InGameSystem.Instance != null) InGameSystem.Instance.SetControlLock(false);
-            Debug.Log("[HUDUI] Game Started & Hardware Input Enabled!");
+            Debug.Log("[HUDUI] Game Started & Control Unlocked.");
         }
 
         public override void Refresh()

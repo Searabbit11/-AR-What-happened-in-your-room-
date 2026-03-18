@@ -107,6 +107,18 @@ namespace ParkSeyang
             
             beamInstances.Add(agent, beam);
 
+            // [핵심 추가] 빔 프리팹에 붙은 CleanupHitBox 초기화
+            if (beam.TryGetComponent<CleanupHitBox>(out var hitBox))
+            {
+                // WaterGun 컴포넌트를 찾아 기본 설정값(Power 등)을 가져와 초기화
+                var waterGun = (agent as MonoBehaviour)?.GetComponentInChildren<WaterGun>();
+                if (waterGun != null)
+                {
+                    hitBox.Initialize(agent, LayerMask.GetMask("Enemy"), 1.0f); // Power는 기본 1.0
+                    hitBox.SetActive(true);
+                }
+            }
+
             /* [임시 주석] 사운드 재생 비활성화
             if (loopAudioSource != null && loopAudioSource.isPlaying == false)
             {

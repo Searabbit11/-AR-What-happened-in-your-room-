@@ -29256,6 +29256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2927307018972412363}
   - component: {fileID: 8369116964179515067}
+  - component: {fileID: 1969315327888566688}
   m_Layer: 0
   m_Name: WaterBeam
   m_TagString: Untagged
@@ -29301,6 +29302,19 @@ MonoBehaviour:
   _HitEffect: {fileID: 4983268638556942400}
   _BodyTip: {fileID: 1311369321759718800}
   _ScaleSpeed: 1000
+--- !u!114 &1969315327888566688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4837343242800250203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 321aa1d2a89086f48885d454a00af4d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.CleanupHitBox
+  hitInterval: 0.05
 --- !u!1 &6047285389234487748
 GameObject:
   m_ObjectHideFlags: 0
