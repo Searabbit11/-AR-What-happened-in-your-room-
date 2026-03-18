@@ -66,7 +66,9 @@ namespace ParkSeyang
                 statusText.color = Color.white;
             }
 
+            Debug.Log("[LoginUI] Starting login attempt...");
             var (success, message) = await authController.LoginAsync(idInput.text, passwordInput.text, this.GetCancellationTokenOnDestroy());
+            Debug.Log($"[LoginUI] Login attempt finished. Success: {success}, Message: {message}");
 
             if (statusText != null)
             {
@@ -76,28 +78,31 @@ namespace ParkSeyang
 
             if (success == true)
             {
-                // 로그인 성공 시 1초 대기 (피드백 확인용) 후 로딩 씬으로 이동
-                await UniTask.Delay(1000); 
+                Debug.Log("[LoginUI] Login successful! Waiting 1s for transition (Realtime)...");
+                // [수정] Time.timeScale 영향 없이 무조건 1초를 기다리도록 Realtime 설정
+                await UniTask.Delay(System.TimeSpan.FromSeconds(1), delayType: DelayType.Realtime); 
+                Debug.Log("[LoginUI] Delay finished. Starting UI/Scene transition.");
                 
-                // [수정] 매니저의 인스턴스를 즉시 호출하여 씬 전환 실행
                 if (UIManager.Instance != null)
                 {
+                    Debug.Log("[LoginUI] Hiding Login UI.");
                     UIManager.Instance.SetUIActive(UIType.Login, false);
                 }
 
                 if (GameSceneManager.Instance != null)
                 {
-                    Debug.Log("[LoginUI] Login successful. Transitioning to Loading Scene...");
+                    Debug.Log("[LoginUI] Calling GameSceneManager.ToLoading().");
                     GameSceneManager.Instance.ToLoading();
                 }
                 else
                 {
-                    // Fallback: 매니저가 없을 경우 직접 씬 로드
+                    Debug.LogError("[LoginUI] GameSceneManager.Instance is NULL! Trying direct scene load.");
                     UnityEngine.SceneManagement.SceneManager.LoadScene("01_TestLoadingScene");
                 }
             }
             else
             {
+                Debug.LogWarning("[LoginUI] Login failed. Resetting UI state.");
                 SetLoading(false);
             }
         }

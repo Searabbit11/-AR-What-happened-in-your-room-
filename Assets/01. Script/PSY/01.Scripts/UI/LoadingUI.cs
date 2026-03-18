@@ -36,13 +36,13 @@ namespace ParkSeyang
         {
             Debug.Log("[LoadingUI] Loading sequence started.");
 
-            // 1. 최소 연출 시간 보장을 위한 타이머 시작
-            var minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), cancellationToken: token);
+            // 1. [수정] 최소 연출 시간 보장을 위해 Realtime 타입으로 대기
+            var minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), delayType: DelayType.Realtime, cancellationToken: token);
 
             // 2. 실제 유저 데이터 로딩 시작
             var dataLoadingTask = UserDataManager.Instance.LoadUserDataAsync();
 
-            // 3. 두 작업이 모두 완료될 때까지 대기 (데이터 로딩 + 최소 연출 시간)
+            // 3. 두 작업이 모두 완료될 때까지 대기
             await UniTask.WhenAll(minWaitTask, dataLoadingTask);
 
             Debug.Log("[LoadingUI] Loading sequence completed. Transitioning to Lobby...");

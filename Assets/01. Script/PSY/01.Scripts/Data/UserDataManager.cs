@@ -37,46 +37,50 @@ namespace ParkSeyang
             if (string.IsNullOrEmpty(uid))
             {
                 Debug.LogError("[UserDataManager] User is not signed in!");
+                IsDataLoaded = true; // 무한 로딩 방지
                 return;
             }
 
             try
             {
-                // 2. 서버와 로컬 데이터 병렬 로드 시도
+                // 2. 서버와 로컬 데이터 병렬 로드 시도 (최대 5초 타임아웃)
+                Debug.Log("[UserDataManager] Fetching data from Cloud...");
                 var docRef = FirebaseFirestore.DefaultInstance.Collection(COLLECTION_NAME).Document(uid);
-                var serverTask = docRef.GetSnapshotAsync();
+                
+                // [개선] 5초 안에 응답이 없으면 타임아웃 발생시켜 로컬로 전환
+                var snapshot = await docRef.GetSnapshotAsync().AsUniTask().Timeout(TimeSpan.FromSeconds(5));
                 UserData localData = LoadLocal(uid);
-                var snapshot = await serverTask;
 
                 UserData serverData = null;
                 if (snapshot.Exists)
                 {
                     string json = JsonConvert.SerializeObject(snapshot.ToDictionary());
                     serverData = JsonConvert.DeserializeObject<UserData>(json);
+                    Debug.Log("[UserDataManager] Server data received.");
                 }
 
                 // 3. 충돌 해결 및 최종 데이터 결정
                 if (serverData != null && localData != null)
                 {
-                    // 최신 데이터 선택
                     CurrentUserData = (localData.lastUpdated > serverData.lastUpdated) ? localData : serverData;
-                    if (localData.lastUpdated > serverData.lastUpdated) await SaveUserDataAsync(); // 서버 갱신
+                    if (localData.lastUpdated > serverData.lastUpdated) await SaveUserDataAsync(); 
                 }
                 else
                 {
                     CurrentUserData = serverData ?? localData ?? new UserData { userId = uid };
                 }
 
-                if (CurrentUserData != null) SaveLocal(uid, CurrentUserData); // 로컬 백업
+                if (CurrentUserData != null) SaveLocal(uid, CurrentUserData);
             }
             catch (Exception e)
             {
-                Debug.LogError($"[UserDataManager] Load failed: {e.Message}. Fallback to local.");
+                // 타임아웃 포함 모든 에러 처리
+                Debug.LogError($"[UserDataManager] Load failed or timed out: {e.Message}. Fallback to local.");
                 CurrentUserData = LoadLocal(uid) ?? new UserData { userId = uid };
             }
 
             IsDataLoaded = true;
-            Debug.Log("[UserDataManager] User data loading completed.");
+            Debug.Log("[UserDataManager] User data process finished.");
         }
 
         /// <summary>
