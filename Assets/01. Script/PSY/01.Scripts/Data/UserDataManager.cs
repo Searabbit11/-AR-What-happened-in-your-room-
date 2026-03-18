@@ -16,6 +16,11 @@ namespace ParkSeyang
         public UserData CurrentUserData { get; private set; }
         public bool IsDataLoaded { get; private set; }
 
+        /// <summary>
+        /// 유저 데이터가 변경되거나 새로 로드되었을 때 발생하는 이벤트입니다.
+        /// </summary>
+        public Action OnUserDataChanged;
+
         private const string COLLECTION_NAME = "users";
         private string GetLocalPath(string uid) => Path.Combine(Application.persistentDataPath, $"UserData_{uid}.json");
 
@@ -80,6 +85,7 @@ namespace ParkSeyang
             }
 
             IsDataLoaded = true;
+            OnUserDataChanged?.Invoke();
             Debug.Log("[UserDataManager] User data process finished.");
         }
 
@@ -102,6 +108,8 @@ namespace ParkSeyang
                 string json = JsonConvert.SerializeObject(CurrentUserData);
                 var dataDict = JsonConvert.DeserializeObject<System.Collections.Generic.Dictionary<string, object>>(json);
                 await docRef.SetAsync(dataDict);
+                
+                OnUserDataChanged?.Invoke();
                 Debug.Log("[UserDataManager] Data saved to Firebase & Local.");
             }
             catch (Exception e)

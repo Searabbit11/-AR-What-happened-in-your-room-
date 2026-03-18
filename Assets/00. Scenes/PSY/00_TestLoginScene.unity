@@ -457,28 +457,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 7205198010517849285, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
   m_PrefabInstance: {fileID: 1617583754}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &227026026 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8296635544097939203, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!114 &344510502 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2099089412853120948, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &372385468 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5773141649567781374, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
@@ -490,26 +468,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!114 &389984485 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7180392354434538375, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &518835006 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 837758570465343289, guid: 50b9c2f64bad4014ea75bdebc477bc79, type: 3}
   m_PrefabInstance: {fileID: 4521965144769612984}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &608012218 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6245530176518777431, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &624880994
 GameObject:
@@ -561,17 +523,6 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
---- !u!114 &652483116 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7129376175554876353, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &749148892 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2578408720740719173, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
@@ -660,17 +611,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
---- !u!114 &863663679 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3531139490227231186, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &867308308
 GameObject:
   m_ObjectHideFlags: 0
@@ -715,17 +655,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &901022347 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1700649050398066121, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1050415883
 GameObject:
   m_ObjectHideFlags: 0
@@ -959,11 +888,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
---- !u!1 &1229412714 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8069339694339503175, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1251078381
 GameObject:
   m_ObjectHideFlags: 0
@@ -1441,11 +1365,6 @@ PrefabInstance:
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6237506748571859987, guid: d16545a5a1a1e294ab44854edc18367f, type: 3}
   m_PrefabInstance: {fileID: 1515407773}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1607100520 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4768444671416087999, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1614822963
 GameObject:
@@ -1957,17 +1876,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &1909918946 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8538301857667437823, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-  m_PrefabInstance: {fileID: 8712489259286039490}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &1927228590
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2339,10 +2247,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: LobbyUI
       objectReference: {fileID: 0}
-    - target: {fileID: 4768444671416087999, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4877630556672655090, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2426,40 +2330,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4768444671416087999, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8712489259286039494}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
 --- !u!224 &8712489259286039491 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4877630556672655090, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
   m_PrefabInstance: {fileID: 8712489259286039490}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8712489259286039494
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1607100520}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: af1af8a09a66f994d8b37309875525d2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.LobbyUI
-  isPopup: 1
-  isManagedByUIManager: 1
-  gameStartButton: {fileID: 652483116}
-  rankingButton: {fileID: 1909918946}
-  stageSelectionPanel: {fileID: 1229412714}
-  rankingPanel: {fileID: 608012218}
-  easyButton: {fileID: 227026026}
-  normalButton: {fileID: 863663679}
-  hardButton: {fileID: 344510502}
-  stageCloseButton: {fileID: 389984485}
-  rankingCloseButton: {fileID: 901022347}
-  userIdText: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

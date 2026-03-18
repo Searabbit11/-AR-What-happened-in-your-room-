@@ -30,7 +30,23 @@ namespace ParkSeyang
         [SerializeField] private Button rankingCloseButton;     // 랭킹 창 X 버튼
 
         [Header("User Info (Legacy)")]
-        [SerializeField] private Text userIdText;
+        [SerializeField] private TMP_Text userIdText;
+
+        private void OnEnable()
+        {
+            if (UserDataManager.Instance != null)
+            {
+                UserDataManager.Instance.OnUserDataChanged += Refresh;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (UserDataManager.Instance != null)
+            {
+                UserDataManager.Instance.OnUserDataChanged -= Refresh;
+            }
+        }
 
         protected override void Start()
         {
@@ -132,7 +148,7 @@ namespace ParkSeyang
 
         public override void Open()
         {
-            gameObject.SetActive(true);
+            base.Open();
             CloseAllSubPanels();
         }
 
@@ -146,7 +162,16 @@ namespace ParkSeyang
         {
             if (userIdText != null)
             {
-                userIdText.text = "Player_ZeroDarkMos"; 
+                // [수정] UserDataManager에서 실제 유저의 닉네임을 가져와서 출력합니다.
+                if (UserDataManager.Instance != null && UserDataManager.Instance.CurrentUserData != null)
+                {
+                    userIdText.text = UserDataManager.Instance.CurrentUserData.userName;
+                }
+                else
+                {
+                    // 데이터가 없는 경우 기본값 혹은 로딩 중 표시
+                    userIdText.text = "Loading...";
+                }
             }
         }
     }

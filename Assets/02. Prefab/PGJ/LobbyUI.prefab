@@ -7105,8 +7105,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -855.8748, y: 7}
-  m_SizeDelta: {x: 357.44, y: 69.344}
+  m_AnchoredPosition: {x: -429, y: -0.000033379}
+  m_SizeDelta: {x: 772.7299, y: 112.24}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &725986265703393270
 CanvasRenderer:
@@ -7171,7 +7171,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -7182,7 +7182,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 1
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -7202,7 +7202,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -292.70828, w: 0}
+  m_margin: {x: 0, y: 0, z: -1.8586274, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -7294,6 +7294,7 @@ GameObject:
   - component: {fileID: 4877630556672655090}
   - component: {fileID: 2396109485711165627}
   - component: {fileID: 1670510171942474719}
+  - component: {fileID: 6521831298374281380}
   m_Layer: 5
   m_Name: LobbyUI
   m_TagString: Untagged
@@ -7369,6 +7370,30 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &6521831298374281380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4768444671416087999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af1af8a09a66f994d8b37309875525d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.LobbyUI
+  isPopup: 1
+  isManagedByUIManager: 1
+  gameStartButton: {fileID: 7129376175554876353}
+  rankingButton: {fileID: 8538301857667437823}
+  stageSelectionPanel: {fileID: 8069339694339503175}
+  rankingPanel: {fileID: 6245530176518777431}
+  easyButton: {fileID: 8296635544097939203}
+  normalButton: {fileID: 3531139490227231186}
+  hardButton: {fileID: 2099089412853120948}
+  stageCloseButton: {fileID: 7180392354434538375}
+  rankingCloseButton: {fileID: 1700649050398066121}
+  userIdText: {fileID: 4492352002888008065}
 --- !u!1 &5179668016033610538
 GameObject:
   m_ObjectHideFlags: 0
