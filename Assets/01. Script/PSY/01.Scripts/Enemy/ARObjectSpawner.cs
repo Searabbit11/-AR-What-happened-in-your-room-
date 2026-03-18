@@ -171,8 +171,8 @@ namespace ParkSeyang
             List<ARPlane> planes = new List<ARPlane>();
             foreach (var plane in planeManager.trackables)
             {
-                // 수평(바닥) 및 수직(벽) 평면 모두 포함
-                if (plane.alignment == PlaneAlignment.HorizontalUp || plane.alignment == PlaneAlignment.Vertical)
+                // [수정] 오직 수평(바닥) 평면만 포함합니다.
+                if (plane.alignment == PlaneAlignment.HorizontalUp)
                 {
                     planes.Add(plane);
                 }
@@ -198,20 +198,9 @@ namespace ParkSeyang
 
         private void SpawnSingleContamination(GameObject prefab, Vector3 position, ARPlane plane)
         {
-            // [핵심] 평면의 노멀 방향에 따라 회전값을 결정합니다.
-            Quaternion spawnRotation;
+            // [핵심] 바닥 평면에만 스폰하므로 바닥용 회전값만 설정합니다.
             Vector3 normal = plane.transform.up;
-
-            if (plane.alignment == PlaneAlignment.Vertical)
-            {
-                // 벽면: 노멀 방향을 정면으로 하고, 위쪽 방향을 세계 공간의 Up으로 고정하여 벽에 정렬
-                spawnRotation = Quaternion.LookRotation(normal, Vector3.up);
-            }
-            else
-            {
-                // 바닥: 노멀 방향(하늘)을 정면으로 하고, 위쪽 방향을 세계 공간의 Forward로 설정
-                spawnRotation = Quaternion.LookRotation(normal, Vector3.forward);
-            }
+            Quaternion spawnRotation = Quaternion.LookRotation(normal, Vector3.forward);
 
             GameObject obj = Instantiate(prefab, position, spawnRotation);
 

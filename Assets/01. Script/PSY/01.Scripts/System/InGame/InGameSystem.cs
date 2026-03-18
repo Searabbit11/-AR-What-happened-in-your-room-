@@ -6,14 +6,16 @@ namespace ParkSeyang
 {
     /// <summary>
     /// 게임의 전반적인 흐름(스캔, 카운트다운, 플레이, 종료)을 관리하는 메인 컨트롤러입니다.
-    /// 데이터 관리 기능은 GameStatusController로 위임되었습니다.
+    /// 해당 씬에서만 생존하며, 씬 전환 시 자동으로 파괴 및 재설정됩니다.
     /// </summary>
-    public class InGameSystem : SingletonBase<InGameSystem>
+    public class InGameSystem : MonoBehaviour
     {
+        public static InGameSystem Instance { get; private set; }
+
         #region 상수 및 설정 데이터 (Constants & Settings)
         public const float MAX_SCAN_GAUGE = 100.0f;
         public const float DEFAULT_COUNTDOWN_DURATION = 5.0f;
-        public const float DEFAULT_GAME_DURATION = 150.0f; // 2분 30초
+        public const float DEFAULT_GAME_DURATION = 150.0f; 
         public const float MAX_WATER_CAPACITY = 100.0f;
         #endregion
 
@@ -29,13 +31,11 @@ namespace ParkSeyang
         #endregion
 
         #region 공유 상태 데이터 (Shared State Data)
-        // [수정] 점수, 시간, 물 게이지는 GameStatusController가 관리합니다.
-        // 스캔 진행률은 UI와 직접 연동될 예정이므로 시스템에서 참조만 유지합니다.
         [field: SerializeField] public float ScanProgress { get; set; } = 0f;
         
         public bool IsControlLocked { get; private set; } = true;
         public bool IsRefilling { get; set; } = false;
-        public bool IsNearWaterTank { get; set; } = false; // [추가] 충전 범위 내 위치 여부
+        public bool IsNearWaterTank { get; set; } = false; 
         #endregion
 
         #region 상태 머신 필드 (State Machine Fields)
@@ -44,10 +44,27 @@ namespace ParkSeyang
         #endregion
 
         #region 유니티 생명주기 (Unity Lifecycle)
-        protected override void OnInitialize()
+        private void Awake()
         {
-            InitializeStateDictionary();
-            ChangeState<InitializeState>();
+            // [핵심] 씬 내 로컬 인스턴스 설정
+            if (Instance == null)
+            {
+                Instance = this;
+                InitializeStateDictionary();
+                ChangeState<InitializeState>();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
         }
 
         private void Update() => currentState?.UpdateState();
