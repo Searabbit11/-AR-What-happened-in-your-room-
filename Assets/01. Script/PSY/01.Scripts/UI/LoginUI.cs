@@ -18,7 +18,7 @@ namespace ParkSeyang
         [SerializeField] private GameObject loginContent;
 
         [Header("Input Components")]
-        [SerializeField] private TMP_InputField idInput;        // email -> id로 변경 (가이드 반영)
+        [SerializeField] private TMP_InputField idInput;        
         [SerializeField] private TMP_InputField passwordInput;   
 
         [Header("Buttons")]
@@ -47,7 +47,12 @@ namespace ParkSeyang
 
         private void ResetUI()
         {
-            if (statusText != null) statusText.text = "";
+            if (statusText != null) 
+            {
+                statusText.text = "ID와 비밀번호를 입력하세요.";
+                statusText.color = Color.gray;
+            }
+
             if (loadingOverlay != null) loadingOverlay.SetActive(false);
             SetButtonsInteractable(true);
         }
@@ -55,7 +60,11 @@ namespace ParkSeyang
         private async UniTaskVoid OnLoginButtonClicked()
         {
             SetLoading(true);
-            if (statusText != null) statusText.text = "로그인 시도 중...";
+            if (statusText != null) 
+            {
+                statusText.text = "로그인 시도 중...";
+                statusText.color = Color.white;
+            }
 
             var (success, message) = await authController.LoginAsync(idInput.text, passwordInput.text, this.GetCancellationTokenOnDestroy());
 
@@ -67,7 +76,8 @@ namespace ParkSeyang
 
             if (success == true)
             {
-                await UniTask.Delay(1000); // 성공 메시지 표시 후 이동
+                // 로그인 성공 시 1초 대기 후 로딩 씬으로 이동
+                await UniTask.Delay(1000); 
                 if (GameSceneManager.IsInitialized == true)
                 {
                     UIManager.Instance.SetUIActive(UIType.Login, false);
@@ -83,16 +93,45 @@ namespace ParkSeyang
         private async UniTaskVoid OnRegisterButtonClicked()
         {
             SetLoading(true);
-            if (statusText != null) statusText.text = "회원가입 시도 중...";
-
-            var (success, message) = await authController.SignUpAsync(idInput.text, passwordInput.text, this.GetCancellationTokenOnDestroy());
-
-            if (statusText != null)
+            if (statusText != null) 
             {
-                statusText.text = message;
-                statusText.color = success ? Color.green : Color.red;
+                statusText.text = "회원가입 시도 중...";
+                statusText.color = Color.white;
             }
 
+            // 1. 회원가입 실행 (AuthUIController 중계)
+            var (success, message) = await authController.SignUpAsync(idInput.text, passwordInput.text, this.GetCancellationTokenOnDestroy());
+
+            if (success == true)
+            {
+                // [가이드 반영] 회원가입 성공 시 자동 로그인되므로, 강제로 로그아웃하여 수동 로그인을 유도합니다.
+                if (JSH.FirebaseAuthManager.Instance != null)
+                {
+                    JSH.FirebaseAuthManager.Instance.SignOut();
+                }
+
+                // UI 피드백: 성공 메시지 출력 및 비밀번호 필드 정리
+                if (statusText != null)
+                {
+                    statusText.text = "회원가입 성공! 가입한 ID로 로그인해 주세요.";
+                    statusText.color = Color.green;
+                }
+
+                if (passwordInput != null) passwordInput.text = ""; // 보안 및 재입력 유도 위해 비밀번호만 초기화
+                
+                Debug.Log("[LoginUI] 회원가입 성공 후 수동 로그인 대기 상태로 전환.");
+            }
+            else
+            {
+                // 실패 시 에러 메시지 출력
+                if (statusText != null)
+                {
+                    statusText.text = message;
+                    statusText.color = Color.red;
+                }
+            }
+
+            // 성공/실패 여부와 상관없이 다시 입력 가능하도록 로딩 해제
             SetLoading(false);
         }
 
