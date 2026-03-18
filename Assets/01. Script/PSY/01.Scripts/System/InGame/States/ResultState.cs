@@ -12,13 +12,18 @@ namespace ParkSeyang
         {
             context.SetControlLock(true);
             
+            // [추가] 게임 종료 시 HUD 비활성화 및 결과 UI 표시
+            if (UIManager.IsInitialized == true)
+            {
+                UIManager.Instance.SetUIActive(UIType.HUD, false);
+                UIManager.Instance.SetUIActive(UIType.Result, true);
+            }
+
             // [정보 허브 연동] 최종 점수 출력
             if (GameStatusController.IsInitialized == true)
             {
                 Debug.Log($"<color=cyan>[Result]</color> Game Over. Final Score: {GameStatusController.Instance.CurrentScore}");
             }
-
-            // TODO: UIManager.Open(UIType.Result) 등을 통해 결과 팝업 표시
         }
 
         public override void UpdateState() { }
