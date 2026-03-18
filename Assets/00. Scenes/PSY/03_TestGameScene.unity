@@ -607,8 +607,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ARScanProvider
   planeManager: {fileID: 231787202}
+  planeVisualOffset: -0.02
   targetHorizontalArea: 10
-  targetVerticalArea: 5
   groupingDistance: 0.1
 --- !u!4 &207966328
 Transform:
@@ -773,7 +773,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.WaterTankSystem
   planeManager: {fileID: 231787202}
   anchorManager: {fileID: 231787200}
-  waterTankPrefab: {fileID: 8405442034993666821, guid: 1046a35371540e94bbf2f60437e4bc75, type: 3}
+  waterTankPrefab: {fileID: 3820714053335462916, guid: 1046a35371540e94bbf2f60437e4bc75, type: 3}
   spawnHeightOffset: 0.01
 --- !u!4 &238537853
 Transform:
@@ -1123,6 +1123,8 @@ MonoBehaviour:
   arScanProvider: {fileID: 207966327}
   waterTankSystem: {fileID: 238537852}
   arObjectSpawner: {fileID: 40717141}
+  playerWaterGun: {fileID: 3119377656200706340}
+  playerCollider: {fileID: 1147412}
   <ScanProgress>k__BackingField: 0
 --- !u!4 &1973841347
 Transform:

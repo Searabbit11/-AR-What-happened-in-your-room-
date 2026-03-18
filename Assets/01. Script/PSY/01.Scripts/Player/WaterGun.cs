@@ -12,8 +12,8 @@ namespace ParkSeyang
     {
         [Header("Beam Settings")]
         [SerializeField] private Transform muzzlePoint;    
-        [SerializeField] private float maxDistance = 25.0f;        // 최대 사거리 (10 -> 25로 확장)
-        [SerializeField] private float defaultVisualDistance = 15.0f; // 충돌 없을 때 물줄기 길이 (5 -> 15로 확장)
+        [SerializeField] private float maxDistance = 25.0f;        
+        [SerializeField] private float defaultVisualDistance = 15.0f; 
         [SerializeField] private LayerMask hitLayers;
 
         [Header("Cleaning Settings")]
@@ -34,7 +34,6 @@ namespace ParkSeyang
 
         private void Start()
         {
-            // [최적화] AR 시스템이 완전히 자리를 잡을 수 있도록 한 프레임 대기 후 초기화합니다.
             StartCoroutine(RoutineInitialize());
         }
 
@@ -48,22 +47,20 @@ namespace ParkSeyang
         {
             if (isInitialized == false) return;
             
-            // [모바일 최적화] 키보드 입력 체크를 제거하고 UI 버튼 이벤트를 통해 제어합니다.
+            // [수정] 화면 전체 터치 감지 로직을 제거했습니다. 
+            // 이제 오직 HUDUI의 버튼 클릭을 통해서만 제어됩니다.
 
             if (isSpraying == true)
             {
                 if (currentWaterAmount <= 0)
                 {
                     currentWaterAmount = 0;
-                    
                     StopSpraying();
                     return;
                 }
 
                 currentWaterAmount -= consumptionRate * Time.deltaTime;
-               
                 SyncWaterToHub(); 
-                // 매 프레임 조준점 갱신
                 UpdateTargetPosition();
             }
         }
@@ -81,7 +78,6 @@ namespace ParkSeyang
 
         private void InitializeWaterGun()
         {
-            // [보강] 에이전트 찾기
             owner = GetComponentInParent<ICleanAgent>();
             if (owner == null) owner = GetComponent<ICleanAgent>();
 
@@ -90,18 +86,14 @@ namespace ParkSeyang
                 Debug.LogError($"[WaterGun Error] {gameObject.name} 또는 부모에게 ICleanAgent가 없습니다.");
             }
 
-            // [보강] MuzzlePoint가 인스펙터에서 누락되었다면 자식에서 찾음 (Blaster1 내부 등)
             if (muzzlePoint == null)
             {
                 muzzlePoint = transform.Find("Muzzle");
                 if (muzzlePoint == null) muzzlePoint = transform.GetComponentInChildren<Transform>().Find("Muzzle");
             }
 
-            // [핵심] 조준점 더미 생성 및 초기 위치 설정
             GameObject dummy = new GameObject("WaterBeam_TargetPoint");
             targetPoint = dummy.transform;
-            
-            // [최적화] 부모를 물총 본체로 설정하여 씬 전환 및 파괴 시 함께 관리되도록 함
             targetPoint.SetParent(transform);
 
             isInitialized = true;
@@ -111,12 +103,10 @@ namespace ParkSeyang
         {
             if (targetPoint == null || muzzlePoint == null) return;
 
-            // [변경] 카메라가 아닌 물총의 총구(Muzzle)에서 레이 발사
             Ray ray = new Ray(muzzlePoint.position, muzzlePoint.forward);
             
             if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, hitLayers))
             {
-                // 충돌 지점으로 조준점 이동
                 targetPoint.position = hit.point;
 
                 if (CleanupSystem.IsInitialized == true && CleanupSystem.Instance.HasCleanable(hit.collider) == true)
@@ -134,35 +124,52 @@ namespace ParkSeyang
             }
             else
             {
-                // [변경] 충돌이 없을 경우, 총구 정면의 기본 거리(defaultVisualDistance)에 조준점 배치
                 targetPoint.position = muzzlePoint.position + (muzzlePoint.forward * defaultVisualDistance);
             }
         }
 
+        /// <summary>
+        /// UI 버튼 클릭 시 호출되어 발사 상태를 토글하거나 충전을 시작합니다.
+        /// </summary>
         public void ToggleSpray()
         {
-            // [개선] 물이 0.1% 이하이고 충전 범위 내에 있을 때 -> 충전 모드 토글
-            if (currentWaterAmount <= 0.1f && InGameSystem.Instance != null && InGameSystem.Instance.IsNearWaterTank == true)
+            if (InGameSystem.Instance == null) return;
+
+            // 1. 이미 충전 중이라면, 버튼을 눌렀을 때 충전을 중단합니다.
+            if (InGameSystem.Instance.IsRefilling == true)
             {
-                InGameSystem.Instance.IsRefilling = !InGameSystem.Instance.IsRefilling;
-                Debug.Log($"[WaterGun] Refilling Mode: {InGameSystem.Instance.IsRefilling}");
+                InGameSystem.Instance.IsRefilling = false;
+                Debug.Log("[WaterGun] 충전 수동 중단");
                 return;
             }
 
-            // 일반 발사 제어 (충전 중에는 발사 불가)
-            if (InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == true) return;
+            // 2. [기획 요건] 물게이지가 0%이고 물탱크 범위 내에 있을 때 버튼 터치 시 -> 충전 시작
+            if (currentWaterAmount <= 0.1f && InGameSystem.Instance.IsNearWaterTank == true)
+            {
+                InGameSystem.Instance.IsRefilling = true;
+                Debug.Log("[WaterGun] 충전 시작");
+                return;
+            }
 
-            if (isSpraying == false && currentWaterAmount <= 0) return;
-
-            if (isSpraying == false) StartSpraying();
-            else StopSpraying();
+            // 3. 일반 발사 토글 (한 번 누르면 시작, 다시 누르면 중지)
+            if (isSpraying == true)
+            {
+                StopSpraying();
+            }
+            else
+            {
+                // 물이 있을 때만 발사 시작
+                if (currentWaterAmount > 0)
+                {
+                    StartSpraying();
+                }
+            }
         }
 
         public void StartSpraying()
         {
             if (CleanupSystem.IsInitialized == false) return;
             
-            // 물이 없거나 충전 중이면 발사 불가
             if (currentWaterAmount <= 0 || (InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == true)) return;
 
             isSpraying = true;
@@ -186,7 +193,6 @@ namespace ParkSeyang
             currentWaterAmount = Mathf.Min(currentWaterAmount + amount, maxWaterAmount);
             SyncWaterToHub();
 
-            // [개선] 물이 가득 차면 충전 모드 자동 해제
             if (currentWaterAmount >= maxWaterAmount && InGameSystem.Instance != null)
             {
                 InGameSystem.Instance.IsRefilling = false;

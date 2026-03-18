@@ -428,7 +428,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0, g: 0, b: 0, a: 0.8862745}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -955,7 +955,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 659ceb8947c683b4a9e1216df0a67515, type: 2}
   m_sharedMaterial: {fileID: 6898141960898469622, guid: 659ceb8947c683b4a9e1216df0a67515, type: 2}
@@ -1046,6 +1046,10 @@ PrefabInstance:
     - target: {fileID: 1671209245226290989, guid: c246be24d5dbef04cbcd8cb446e49fb3, type: 3}
       propertyPath: m_FillAmount
       value: 0.886
+      objectReference: {fileID: 0}
+    - target: {fileID: 1780201796307927173, guid: c246be24d5dbef04cbcd8cb446e49fb3, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2311427964948655693, guid: c246be24d5dbef04cbcd8cb446e49fb3, type: 3}
       propertyPath: m_Pivot.x
@@ -1667,6 +1671,10 @@ PrefabInstance:
     - target: {fileID: 2801535227039636164, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
       propertyPath: m_hasFontAssetChanged
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3214551196032881149, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4981713215452765555, guid: d443137aa0f67c74abc0bc081f8f10a3, type: 3}
       propertyPath: m_Pivot.x
