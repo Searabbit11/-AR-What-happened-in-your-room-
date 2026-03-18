@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &8405442034993666821
+--- !u!1 &3820714053335462916
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,11 +8,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5203486895723635998}
-  - component: {fileID: 7522587637737685155}
-  - component: {fileID: 6388984326266100858}
-  - component: {fileID: 3577901789091301378}
-  - component: {fileID: 4525268692233058308}
+  - component: {fileID: 4261509475960278837}
+  - component: {fileID: 2536814465606439974}
+  - component: {fileID: 9182473098306924830}
+  - component: {fileID: 6306049209395626730}
+  - component: {fileID: 6690529581591093616}
   m_Layer: 10
   m_Name: WaterTank
   m_TagString: Untagged
@@ -20,36 +20,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5203486895723635998
+--- !u!4 &4261509475960278837
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8405442034993666821}
+  m_GameObject: {fileID: 3820714053335462916}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0, z: 0}
+  m_LocalPosition: {x: 1153, y: 292.99988, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &7522587637737685155
+--- !u!33 &2536814465606439974
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8405442034993666821}
+  m_GameObject: {fileID: 3820714053335462916}
   m_Mesh: {fileID: 8802771628929948559, guid: 7f7305e434efd064c9868e64f031f4a7, type: 3}
---- !u!23 &6388984326266100858
+--- !u!23 &9182473098306924830
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8405442034993666821}
+  m_GameObject: {fileID: 3820714053335462916}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -92,26 +92,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &3577901789091301378
+--- !u!114 &6306049209395626730
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8405442034993666821}
+  m_GameObject: {fileID: 3820714053335462916}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ccacf79206177f74a85e35795510df5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.WaterTank
   chargeSpeed: 20
---- !u!135 &4525268692233058308
+  cachedWaterGun: {fileID: 0}
+  playerCollider: {fileID: 0}
+--- !u!135 &6690529581591093616
 SphereCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8405442034993666821}
+  m_GameObject: {fileID: 3820714053335462916}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2

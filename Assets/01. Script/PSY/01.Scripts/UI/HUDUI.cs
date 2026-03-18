@@ -1,17 +1,18 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using TMPro;
+using System.Collections;
 
 namespace ParkSeyang
 {
     /// <summary>
-    /// 인게임 HUD(조준점, 시간, 점수, 물 게이지 및 발사 버튼)를 관리하는 UI입니다.
+    /// 하드웨어 터치(Touchscreen)를 직접 감시하여 버튼 영역 내 입력을 판정하는 모바일 최적화 HUD입니다.
     /// </summary>
-    public class HUDUI : BaseUI, IPointerDownHandler, IPointerUpHandler
+    public class HUDUI : BaseUI
     {
         public override UIType UIType => UIType.HUD;
-        public override bool IsPopup => false;
+        public override bool IsPopup => false; 
 
         [Header("Aim Settings")]
         [SerializeField] private Image aimImage;
@@ -24,7 +25,7 @@ namespace ParkSeyang
         [SerializeField] private TMP_Text scoreText;
 
         [Header("Water System Settings")]
-        [SerializeField] private Button waterButton;
+        [SerializeField] private Button waterButton; // 영역 판정용 참조
         [SerializeField] private TMP_Text waterButtonText;
         [SerializeField] private Image waterGaugeFill;
         [SerializeField] private TMP_Text waterGaugeText;
@@ -36,11 +37,15 @@ namespace ParkSeyang
         [SerializeField] private float countdownDuration = 5f;
         
         private WaterGun cachedWaterGun;
-        private bool isGamePlaying = false;
+        private RectTransform buttonRect;
+        private Canvas rootCanvas;
 
         protected override void Awake()
         {
             base.Awake();
+            if (waterButton != null) buttonRect = waterButton.GetComponent<RectTransform>();
+            rootCanvas = GetComponentInParent<Canvas>();
+            
             InitializeHUD();
 
             if (countdownGroup != null)
@@ -52,71 +57,99 @@ namespace ParkSeyang
 
         private void InitializeHUD()
         {
-            // [보강] 물총 참조 캐싱
             cachedWaterGun = Object.FindAnyObjectByType<WaterGun>();
+            // [수정] 기존 onClick은 보조 수단으로 유지하거나 제거 가능합니다.
+        }
 
-            // [참고] 모바일 조작을 위해 기존 onClick 대신 Pointer 이벤트를 사용합니다.
-            if (waterButton != null)
+        private void Update()
+        {
+            // 1. 조작 잠금 확인
+            if (InGameSystem.Instance != null && InGameSystem.Instance.IsControlLocked == true) return;
+
+            // 2. 하드웨어 터치 입력 직접 체크
+            HandleHardwareTouch();
+        }
+
+        /// <summary>
+        /// Touchscreen 클래스를 사용하여 버튼 영역 내 터치를 직접 판정합니다.
+        /// </summary>
+        private void HandleHardwareTouch()
+        {
+            Vector2 touchPos = Vector2.zero;
+            bool wasTriggered = false;
+
+            // 모바일 터치 체크
+            if (Touchscreen.current != null)
             {
-                waterButton.onClick.RemoveAllListeners();
-                // waterButton.onClick.AddListener(OnWaterButtonClicked); // 제거됨
+                var touch = Touchscreen.current.primaryTouch;
+                if (touch.press.wasPressedThisFrame == true)
+                {
+                    touchPos = touch.position.ReadValue();
+                    wasTriggered = true;
+                }
+            }
+            // 에디터 마우스 체크
+            else if (Mouse.current != null)
+            {
+                if (Mouse.current.leftButton.wasPressedThisFrame == true)
+                {
+                    touchPos = Mouse.current.position.ReadValue();
+                    wasTriggered = true;
+                }
+            }
+
+            if (wasTriggered == true)
+            {
+                // 터치 좌표가 버튼 영역 내부인지 판정
+                if (IsPointInsideButton(touchPos) == true)
+                {
+                    ExecuteWaterAction();
+                }
             }
         }
 
-        #region Pointer Events (Mobile Control)
-
-        public void OnPointerDown(PointerEventData eventData)
+        private bool IsPointInsideButton(Vector2 screenPoint)
         {
-            if (eventData.pointerEnter != waterButton.gameObject) return;
+            if (buttonRect == null) return false;
 
-            if (cachedWaterGun == null) cachedWaterGun = Object.FindAnyObjectByType<WaterGun>();
-            if (cachedWaterGun == null) return;
-
-            // 1. 물이 부족하면 충전 모드 토글 (기존 ToggleSpray 활용)
-            if (cachedWaterGun.CurrentWater <= 0.1f)
-            {
-                cachedWaterGun.ToggleSpray();
-            }
-            // 2. 물이 있으면 발사 시작
-            else
-            {
-                cachedWaterGun.StartSpraying();
-            }
+            // ScreenSpace-Overlay인 경우 null을, Camera인 경우 해당 카메라를 전달합니다.
+            Camera cam = (rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay) ? null : rootCanvas.worldCamera;
+            
+            return RectTransformUtility.RectangleContainsScreenPoint(buttonRect, screenPoint, cam);
         }
 
-        public void OnPointerUp(PointerEventData eventData)
+        private void ExecuteWaterAction()
         {
-            if (eventData.pointerEnter != waterButton.gameObject) return;
+            if (cachedWaterGun == null)
+            {
+                cachedWaterGun = InGameSystem.Instance?.PlayerWaterGun ?? Object.FindAnyObjectByType<WaterGun>();
+            }
 
-            // 발사 중지
             if (cachedWaterGun != null)
             {
-                cachedWaterGun.StopSpraying();
+                Debug.Log("[HUDUI] Hardware Touch Detected inside Button -> ToggleSpray()");
+                cachedWaterGun.ToggleSpray();
             }
         }
 
-        #endregion
-
+        #region UI Update Methods (기존 로직 유지)
         private void OnEnable()
         {
-            // GameStatusController 이벤트 구독
             if (GameStatusController.Instance != null)
             {
                 var status = GameStatusController.Instance;
                 status.OnWaterChanged += UpdateWaterUI;
                 status.OnScoreChanged += UpdateScoreUI;
                 status.OnTimerChanged += UpdateTimerUI;
-
-                // 초기 데이터 반영
                 UpdateWaterUI(status.WaterGauge);
                 UpdateScoreUI(status.CurrentScore);
                 UpdateTimerUI(status.GameTimer);
             }
+            if (InGameSystem.Instance != null) InGameSystem.Instance.OnRefillStateChanged += OnRefillStateChanged;
         }
 
         private void OnDisable()
         {
-            // 이벤트 구독 해제 (안정성 확보)
             if (GameStatusController.Instance != null)
             {
                 var status = GameStatusController.Instance;
@@ -124,60 +157,31 @@ namespace ParkSeyang
                 status.OnScoreChanged -= UpdateScoreUI;
                 status.OnTimerChanged -= UpdateTimerUI;
             }
+            if (InGameSystem.Instance != null) InGameSystem.Instance.OnRefillStateChanged -= OnRefillStateChanged;
         }
 
-        #region UI Update Methods (Observer Callbacks)
-
-        /// <summary>
-        /// 물 잔량 UI를 업데이트합니다.
-        /// </summary>
         private void UpdateWaterUI(float currentWater)
         {
-            // 1. 게이지 바 업데이트 (0~100 기준)
-            if (waterGaugeFill != null)
+            if (waterGaugeFill != null) waterGaugeFill.fillAmount = currentWater / 100f;
+            if (waterGaugeText != null) waterGaugeText.text = $"{Mathf.CeilToInt(currentWater)}%";
+            if (InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == false)
             {
-                waterGaugeFill.fillAmount = currentWater / 100f;
-            }
-
-            // 2. 게이지 텍스트 업데이트
-            if (waterGaugeText != null)
-            {
-                waterGaugeText.text = $"{Mathf.CeilToInt(currentWater)}%";
-            }
-
-            // 3. 버튼 텍스트 업데이트 (물이 없으면 Charge 표시)
-            if (waterButtonText != null)
-            {
-                waterButtonText.text = (currentWater <= 0.1f) ? "Charge" : "Wash";
-                
-                // [시각화] 물이 없으면 텍스트 색상을 빨간색으로 변경하여 경고
-                waterButtonText.color = (currentWater <= 0.1f) ? Color.red : Color.white;
+                if (waterButtonText != null)
+                {
+                    waterButtonText.text = (currentWater <= 0.1f) ? "Charge" : "Wash";
+                    waterButtonText.color = (currentWater <= 0.1f) ? Color.red : Color.white;
+                }
             }
         }
 
-        /// <summary>
-        /// 점수 UI를 업데이트합니다.
-        /// </summary>
         private void UpdateScoreUI(int score)
         {
-            if (scoreText != null)
-            {
-                scoreText.text = $"Score : {score}";
-            }
+            if (scoreText != null) scoreText.text = $"Score : {score}";
         }
 
-        /// <summary>
-        /// 시간 UI를 업데이트합니다. (150초 기준)
-        /// </summary>
         private void UpdateTimerUI(float remainingTime)
         {
-            // 1. 타임 바 업데이트 (최대 시간 150f 기준)
-            if (timeBarFill != null)
-            {
-                timeBarFill.fillAmount = remainingTime / 150f;
-            }
-
-            // 2. 타임 텍스트 업데이트 ("00 : 00" 형식)
+            if (timeBarFill != null) timeBarFill.fillAmount = remainingTime / 150f;
             if (timeText != null)
             {
                 int minutes = Mathf.FloorToInt(remainingTime / 60f);
@@ -186,6 +190,22 @@ namespace ParkSeyang
             }
         }
 
+        private void OnRefillStateChanged(bool isRefilling)
+        {
+            if (waterButtonText != null)
+            {
+                if (isRefilling == true)
+                {
+                    waterButtonText.text = "Stop";
+                    waterButtonText.color = Color.yellow;
+                }
+                else
+                {
+                    if (GameStatusController.Instance != null)
+                        UpdateWaterUI(GameStatusController.Instance.WaterGauge);
+                }
+            }
+        }
         #endregion
 
         public override void Open()
@@ -194,41 +214,27 @@ namespace ParkSeyang
             StartCoroutine(CountdownRoutine());
         }
 
-        private System.Collections.IEnumerator CountdownRoutine()
+        private IEnumerator CountdownRoutine()
         {
-            if (countdownGroup == null)
-            {
-                StartGame();
-                yield break;
-            }
-
-            // 1. 패널과 그룹 활성화 (패널은 반투명하게 유지)
+            if (countdownGroup == null) { StartGame(); yield break; }
             countdownGroup.gameObject.SetActive(true);
-            countdownGroup.alpha = 1f; // 그룹 자체는 켜두고 텍스트 알파를 조절
-
-            // 2. 카운트다운 매 초마다 페이드 인/아웃 연출
+            countdownGroup.alpha = 1f;
             int currentCount = Mathf.CeilToInt(countdownDuration);
             while (currentCount > 0)
             {
                 if (countdownText != null)
                 {
                     countdownText.text = currentCount.ToString();
-                    
-                    // [연출] 1초 동안 페이드 인 -> 페이드 아웃
                     float timer = 0f;
                     while (timer < 1.0f)
                     {
                         timer += Time.deltaTime;
-                        // Sin 곡선을 이용해 부드럽게 0 -> 1 -> 0 효과
-                        float alpha = Mathf.Sin(timer * Mathf.PI); 
-                        countdownText.alpha = alpha;
+                        countdownText.alpha = Mathf.Sin(timer * Mathf.PI); 
                         yield return null;
                     }
                 }
                 currentCount--;
             }
-
-            // 3. 마지막 START! 연출
             if (countdownText != null)
             {
                 countdownText.text = "START!";
@@ -236,24 +242,18 @@ namespace ParkSeyang
                 while (timer < 1.0f)
                 {
                     timer += Time.deltaTime;
-                    countdownText.alpha = 1f - timer; // 서서히 사라짐
+                    countdownText.alpha = 1f - timer;
                     yield return null;
                 }
             }
-
-            // 4. 카운트다운 종료 및 UI 숨기기
             countdownGroup.gameObject.SetActive(false);
-            
-            // [변경] HUDUI가 직접 StartGame을 호출하지 않고, InGameSystem의 상태 전환을 기다립니다.
+            StartGame();
         }
 
         private void StartGame()
         {
-            isGamePlaying = true;
-            Debug.Log("Game Started!");
-            
-            // [참고] 여기서 타이머 감소 로직을 시작할 수 있습니다.
-            // GameStatusController.Instance.ResetStatus(...) 호출 권장
+            if (InGameSystem.Instance != null) InGameSystem.Instance.SetControlLock(false);
+            Debug.Log("[HUDUI] Game Started & Hardware Input Enabled!");
         }
 
         public override void Refresh()
