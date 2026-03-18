@@ -2141,6 +2141,51 @@ MonoBehaviour:
   scanProvider: {fileID: 0}
   progressValueText: {fileID: 1927228592}
   guideInstructionText: {fileID: 1251078383}
+--- !u!1 &1933202908
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1933202910}
+  - component: {fileID: 1933202909}
+  m_Layer: 0
+  m_Name: ScoreUIController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1933202909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933202908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dad4d4e6d61cb86498ae11b8934e9b5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JSH.ScoreUIController
+  rankingBoardText: {fileID: 0}
+--- !u!4 &1933202910
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933202908}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 744.2481, y: 342.7783, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2096107919 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4727941759296951814, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
@@ -2173,7 +2218,7 @@ MonoBehaviour:
   loadingIcon: {fileID: 1077386164}
   loadingAnimator: {fileID: 1077386163}
   loadingTextAnimator: {fileID: 4157970552246123024}
-  loadingDuration: 2
+  minLoadingDuration: 1
 --- !u!1001 &4521965144769612984
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2426,3 +2471,4 @@ SceneRoots:
   - {fileID: 867308310}
   - {fileID: 1614822965}
   - {fileID: 1454596193}
+  - {fileID: 1933202910}
