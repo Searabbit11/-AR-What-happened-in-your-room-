@@ -12,12 +12,6 @@ namespace ParkSeyang
     {
         public override UIType UIType => UIType.Lobby;
 
-        [Header("Canvas Scaling Control")]
-        [Tooltip("MainUICanvas에 부착된 CanvasScaler를 연결하세요.")]
-        [SerializeField] private CanvasScaler mainCanvasScaler;
-        [SerializeField] private float defaultMatchValue = 0.5f;
-        [SerializeField] private float expandedMatchValue = 0f; // 0: Width (해상도 대응용)
-
         [Header("Main Lobby Buttons")]
         [SerializeField] private Button gameStartButton;
         [SerializeField] private Button rankingButton;
@@ -75,9 +69,6 @@ namespace ParkSeyang
             if (stageSelectionPanel != null) stageSelectionPanel.SetActive(false);
             if (rankingPanel != null) rankingPanel.SetActive(false);
             
-            // [복구] 창을 닫을 때 캔버스 스케일링 값을 다시 기본값(0.5)으로 되돌림
-            UpdateCanvasMatch(defaultMatchValue);
-
             SetMainButtonsActive(true);
         }
 
@@ -93,9 +84,6 @@ namespace ParkSeyang
         {
             SetMainButtonsActive(false);
 
-            // [해상도 대응] 스테이지 선택 창이 잘리지 않도록 Match Width(0)로 변경
-            UpdateCanvasMatch(expandedMatchValue);
-
             if (stageSelectionPanel != null)
             {
                 stageSelectionPanel.SetActive(true);
@@ -106,9 +94,6 @@ namespace ParkSeyang
         {
             SetMainButtonsActive(false);
 
-            // [해상도 대응] 랭킹 창이 잘리지 않도록 Match Width(0)로 변경
-            UpdateCanvasMatch(expandedMatchValue);
-
             if (rankingPanel != null)
             {
                 rankingPanel.SetActive(true);
@@ -117,23 +102,18 @@ namespace ParkSeyang
             RefreshRankingData();
         }
 
-        /// <summary>
-        /// CanvasScaler의 matchWidthOrHeight 값을 안전하게 변경합니다.
-        /// </summary>
-        private void UpdateCanvasMatch(float value)
-        {
-            if (mainCanvasScaler != null)
-            {
-                mainCanvasScaler.matchWidthOrHeight = value;
-            }
-        }
-
         private void RefreshRankingData() => 
             Debug.Log("[LobbyUI] Requesting ranking data refresh from Firestore...");
 
         private void OnDifficultySelected(int difficultyIndex)
         {
             Debug.Log($"[LobbyUI] Difficulty {difficultyIndex} Selected. Transitioning to Game Scene.");
+
+            // [추가] 선택한 난이도를 전역 시스템에 저장
+            if (GameStatusController.Instance != null)
+            {
+                GameStatusController.Instance.SelectedDifficulty = (DifficultyLevel)difficultyIndex;
+            }
 
             if (GameSceneManager.Instance != null)
             {

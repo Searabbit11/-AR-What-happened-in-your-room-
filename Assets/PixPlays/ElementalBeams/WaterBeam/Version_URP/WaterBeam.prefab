@@ -10281,7 +10281,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 0
+    maxNumParticles: 3
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 1
@@ -29300,7 +29300,7 @@ MonoBehaviour:
   _CastEffect: {fileID: 7872154574053049255}
   _HitEffect: {fileID: 4983268638556942400}
   _BodyTip: {fileID: 1311369321759718800}
-  _ScaleSpeed: 50
+  _ScaleSpeed: 1000
 --- !u!1 &6047285389234487748
 GameObject:
   m_ObjectHideFlags: 0

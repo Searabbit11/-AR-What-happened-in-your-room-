@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6388984326266100858}
   - component: {fileID: 3577901789091301378}
   - component: {fileID: 4525268692233058308}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: WaterTank
   m_TagString: Untagged
   m_Icon: {fileID: 0}

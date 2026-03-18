@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace JSH
 {
     using UnityEngine;
-    using TMPro; // TextMeshPro namespace
+    using TMPro;
     using Cysharp.Threading.Tasks;
     using System.Text;
 
@@ -32,8 +32,8 @@ namespace JSH
 
             string uid = FirebaseAuthManager.Instance.CurrentUser.UserId;
             
-            // 1. Firestore에 점수 업로드 (Task -> UniTask 전환)
-            await FirebaseFirestoreManager.Instance.UploadScoreAsync(uid, newScore);
+            // 1. [가이드 반영] Firestore 업로드 및 로컬 캐싱 통합 메서드 호출
+            await FirebaseFirestoreManager.Instance.UploadScoreWithCacheAsync(uid, newScore);
             
             // 2. 업로드 직후 최신 랭킹으로 점수판 갱신
             await RefreshRankingAsync();
@@ -61,13 +61,13 @@ namespace JSH
             int rank = 1;
             foreach (var data in topScores)
             {
-                // TryGetValue를 사용하여 딕셔너리 조회를 1회로 최적화
-                string userId = data.GetValueOrDefault("userId", (object)"Unknown").ToString();
-                string score = data.GetValueOrDefault("score", (object)"0").ToString();
+                // [가이드 반영] 필드명을 bestScore로 변경하여 조회
+                string userName = data.GetValueOrDefault("userName", (object)"Unknown").ToString();
+                string score = data.GetValueOrDefault("bestScore", (object)"0").ToString();
                 
 
                 // TMP Rich Text: 순위 강조 및 점수 우측 정렬 효과 (<pos> 태그 활용)
-                sb.AppendLine($"<color=#FFA500>{rank:D2}.</color> {userId} <pos=80%>{score}</pos>");
+                sb.AppendLine($"<color=#FFA500>{rank:D2}.</color> {userName} <pos=80%>{score}</pos>");
                 rank++;
             }
 

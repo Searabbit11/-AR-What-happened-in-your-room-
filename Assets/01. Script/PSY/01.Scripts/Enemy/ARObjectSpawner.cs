@@ -1,8 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
-
 namespace ParkSeyang
 {
     /// <summary>
@@ -10,55 +10,160 @@ namespace ParkSeyang
     /// </summary>
     public class ARObjectSpawner : MonoBehaviour
     {
+        [System.Serializable]
+        public struct DifficultySpawnSettings
+        {
+            public DifficultyLevel difficulty;
+            public GameObject prefab;
+            public int initialSpawnCount;
+            public float spawnInterval;
+        }
+
         [Header("스캔 데이터 참조")]
         [SerializeField] private ARScanProvider scanProvider;
         [SerializeField] private ARPlaneManager planeManager;
         [SerializeField] private ARAnchorManager anchorManager;
 
-        [Header("오염물 설정")]
-        [SerializeField] private GameObject contaminationPrefab;
-        [SerializeField] private int spawnCount = 5;
-        [SerializeField] private float spawnHeightOffset = 0.05f; // 바닥에서 살짝 띄워서 생성
+        [Header("난이도별 스폰 설정")]
+        [Tooltip("각 난이도별로 사용할 프리팹, 초기 개수, 생성 간격을 설정하세요.")]
+        [SerializeField] private List<DifficultySpawnSettings> difficultySettings = new List<DifficultySpawnSettings>();
+        
+        [Header("공통 설정")]
+        [SerializeField] private float spawnHeightOffset = 0.05f;
+        [SerializeField] private LayerMask waterTankLayer; // [추가] 물탱크 레이어
 
+        private Dictionary<DifficultyLevel, DifficultySpawnSettings> settingsCache = new Dictionary<DifficultyLevel, DifficultySpawnSettings>();
         private List<GameObject> spawnedObjects = new List<GameObject>();
+        private Coroutine spawnCoroutine;
+
+        // 런타임에서 사용할 현재 난이도 설정값
+        private DifficultySpawnSettings currentSettings;
 
         private void Awake()
         {
+            InitializeSettingsCache();
+
             if (scanProvider == null) Debug.LogError("[ARObjectSpawner] scanProvider가 할당되지 않았습니다.");
             if (planeManager == null) Debug.LogError("[ARObjectSpawner] planeManager가 할당되지 않았습니다.");
             if (anchorManager == null) Debug.LogError("[ARObjectSpawner] anchorManager가 할당되지 않았습니다.");
         }
 
+        private void InitializeSettingsCache()
+        {
+            settingsCache.Clear();
+            foreach (var setting in difficultySettings)
+            {
+                if (settingsCache.ContainsKey(setting.difficulty) == false)
+                {
+                    settingsCache.Add(setting.difficulty, setting);
+                }
+            }
+        }
+
         /// <summary>
-        /// 지형 스캔이 완료된 후 호출되어 오염물을 생성합니다.
+        /// 지형 스캔이 완료된 후 호출되어 오염물 생성을 시작합니다.
         /// </summary>
         public void SpawnContaminations()
         {
-            if (contaminationPrefab == null || planeManager == null) return;
-
-            int currentSpawned = 0;
-            var availablePlanes = GetAvailablePlanes();
-
-            if (availablePlanes.Count == 0)
+            if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
+            
+            // [개선!] 난이도에 따른 모든 설정을 한 번에 로드합니다.
+            if (GameStatusController.IsInitialized == true)
             {
-                Debug.LogWarning("[ARObjectSpawner] 생성 가능한 평면을 찾을 수 없어 오염물을 생성할 수 없습니다.");
-                return;
-            }
-
-            while (currentSpawned < spawnCount)
-            {
-                // 랜덤하게 평면 선택
-                ARPlane targetPlane = availablePlanes[Random.Range(0, availablePlanes.Count)];
-                Vector3 spawnPos = GetRandomPositionOnPlane(targetPlane);
-
-                if (spawnPos != Vector3.zero)
+                DifficultyLevel selectedLevel = GameStatusController.Instance.SelectedDifficulty;
+                if (settingsCache.TryGetValue(selectedLevel, out currentSettings) == false)
                 {
-                    SpawnSingleContamination(spawnPos, targetPlane);
-                    currentSpawned++;
+                    Debug.LogError($"[ARObjectSpawner] {selectedLevel} 난이도 설정이 인스펙터에서 누락되었습니다!");
+                    return;
                 }
             }
-            
-            Debug.Log($"[ARObjectSpawner] {currentSpawned}개의 오염물 생성이 완료되었습니다.");
+
+            spawnCoroutine = StartCoroutine(RoutineSpawnProcess());
+        }
+
+        private IEnumerator RoutineSpawnProcess()
+        {
+            if (currentSettings.prefab == null) yield break;
+
+            // [최적화] 인스펙터에서 설정한 난이도별 간격 적용
+            var wait = new WaitForSeconds(currentSettings.spawnInterval);
+
+            // 1. 초기 스폰 (난이도별 개수 적용)
+            SpawnBatch(currentSettings.prefab, currentSettings.initialSpawnCount);
+
+            // 2. 주기적 추가 스폰
+            while (GameStatusController.Instance.GameTimer > 0)
+            {
+                yield return wait;
+
+                if (GameStatusController.Instance.GameTimer <= 0) break;
+
+                SpawnBatch(currentSettings.prefab, 1);
+            }
+        }
+
+        private void SpawnBatch(GameObject targetPrefab, int count)
+        {
+            if (planeManager == null || targetPrefab == null) return;
+
+            var availablePlanes = GetAvailablePlanes();
+            if (availablePlanes.Count == 0) return;
+
+            // [최적화] 프리팹의 DustBase에 등록된 실제 메쉬 콜라이더 크기 파악
+            float prefabSize = 0.1f;
+            var dustBase = targetPrefab.GetComponent<DustBase>();
+            if (dustBase != null && dustBase.BodyCollider != null)
+            {
+                // 메쉬의 바운드 크기 중 가장 큰 값을 반경으로 사용 (월드 스케일 적용)
+                Vector3 extents = dustBase.BodyCollider.bounds.extents;
+                prefabSize = Mathf.Max(extents.x, extents.z) * targetPrefab.transform.localScale.x;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                bool isSpawned = false;
+                int attempts = 0;
+                const int MAX_ATTEMPTS = 5; // [제안 반영] 최대 시도 횟수 5회로 제한
+
+                while (isSpawned == false && attempts < MAX_ATTEMPTS)
+                {
+                    attempts++;
+                    ARPlane targetPlane = availablePlanes[Random.Range(0, availablePlanes.Count)];
+                    Vector3 spawnPos = GetRandomPositionOnPlane(targetPlane);
+
+                    if (spawnPos != Vector3.zero)
+                    {
+                        // [개선] 프리팹의 크기를 고려하여 물탱크와 충돌하는지 체크
+                        if (IsPositionSafe(spawnPos, prefabSize) == true)
+                        {
+                            SpawnSingleContamination(targetPrefab, spawnPos, targetPlane);
+                            isSpawned = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        private bool IsPositionSafe(Vector3 pos, float radius)
+        {
+            // [개선] 단순히 점 하나가 아니라, 먼지의 크기(radius)만큼 공간이 비어있는지 체크합니다.
+            // waterTankLayer와만 충돌 검사를 수행합니다.
+            return Physics.CheckSphere(pos, radius, waterTankLayer) == false;
+        }
+
+        /// <summary>
+        /// 게임 종료 시 호출되어 스폰을 중지하고 모든 오브젝트를 제거합니다.
+        /// </summary>
+        public void StopSpawningAndClear()
+        {
+            if (spawnCoroutine != null)
+            {
+                StopCoroutine(spawnCoroutine);
+                spawnCoroutine = null;
+            }
+
+            ClearAllSpawnedObjects();
+            Debug.Log("[ARObjectSpawner] Spawning stopped and all objects cleared.");
         }
 
         private List<ARPlane> GetAvailablePlanes()
@@ -91,7 +196,7 @@ namespace ParkSeyang
             return worldPos;
         }
 
-        private void SpawnSingleContamination(Vector3 position, ARPlane plane)
+        private void SpawnSingleContamination(GameObject prefab, Vector3 position, ARPlane plane)
         {
             // [핵심] 평면의 노멀 방향에 따라 회전값을 결정합니다.
             Quaternion spawnRotation;
@@ -108,7 +213,7 @@ namespace ParkSeyang
                 spawnRotation = Quaternion.LookRotation(normal, Vector3.forward);
             }
 
-            GameObject obj = Instantiate(contaminationPrefab, position, spawnRotation);
+            GameObject obj = Instantiate(prefab, position, spawnRotation);
 
             // AR Anchor를 추가하여 현실 공간 좌표에 고정
             if (anchorManager != null)

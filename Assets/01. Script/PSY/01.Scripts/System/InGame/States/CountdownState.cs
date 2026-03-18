@@ -11,7 +11,16 @@ namespace ParkSeyang
         private float timer;
         private const float DURATION = 5.0f; // 매개변수 대신 상수로 관리하거나 context에서 가져옵니다.
 
-        public override void EnterState() => timer = DURATION;
+        public override void EnterState()
+        {
+            timer = DURATION;
+            
+            // [추가] 카운트다운 시작 시 HUD UI 활성화
+            if (UIManager.IsInitialized == true)
+            {
+                UIManager.Instance.SetUIActive(UIType.HUD, true);
+            }
+        }
 
         public override void UpdateState()
         {

@@ -14,38 +14,17 @@ namespace ParkSeyang
         public override UIType UIType => UIType.Loading;
 
         [Header("UI References")]
-        [SerializeField] private TMP_Text stateText;          
-        [SerializeField] private TMP_Text tipContentText;    
         [SerializeField] private Image loadingIcon;          
         [SerializeField] private Animator loadingAnimator;   
+        [SerializeField] private Animator loadingTextAnimator;
 
         [Header("Settings")]
         [SerializeField] private float loadingDuration = 2.0f; 
 
-        private readonly string[] tips = 
-        {
-            "Go near the water tank to refill water.",
-            "Decontamination speed varies by pollution type.",
-            "Fill the scan gauge to 100% to start the game.",
-            "Dust disappears in one hit, but stains take more."
-        };
-
-        // [변경] Start에서는 초기화만 수행하고 연출을 시작하지 않습니다.
+        // [변경] Start에서는 초기화만 수행합니다.
         protected override void Start()
         {
             base.Start();
-            InitLoadingUI();
-        }
-
-        private void InitLoadingUI()
-        {
-            if (tipContentText != null)
-            {
-                int randomIndex = Random.Range(0, tips.Length);
-                tipContentText.text = tips[randomIndex];
-            }
-
-            UpdateStateText(0);
         }
 
         /// <summary>
@@ -54,20 +33,16 @@ namespace ParkSeyang
         private IEnumerator RoutineLoadingProcess()
         {
             float elapsedTime = 0f;
-            UpdateStateText(0); // 시작 시 0%로 초기화
 
             LoadUserData();
 
+            // [변경] 텍스트 업데이트 로직 제거, 애니메이션 시간에 맞춰 대기
             while (elapsedTime < loadingDuration)
             {
                 elapsedTime += Time.unscaledDeltaTime;
-                float progress = Mathf.Clamp01(elapsedTime / loadingDuration) * 100f;
-                
-                UpdateStateText(Mathf.FloorToInt(progress));
                 yield return null;
             }
 
-            UpdateStateText(100);
             yield return new WaitForSecondsRealtime(0.5f);
 
             // 로비로 이동
@@ -90,14 +65,6 @@ namespace ParkSeyang
         private void LoadUserData() => 
             Debug.Log("User data loading sequence initialized...");
 
-        private void UpdateStateText(int progress)
-        {
-            if (stateText != null)
-            {
-                stateText.text = $"Loading user information... {progress}%";
-            }
-        }
-
         // --- BaseUI 추상 메서드 구현 ---
 
         /// <summary>
@@ -118,6 +85,6 @@ namespace ParkSeyang
             gameObject.SetActive(false);
         }
 
-        public override void Refresh() => InitLoadingUI();
+        public override void Refresh() { }
     }
 }
