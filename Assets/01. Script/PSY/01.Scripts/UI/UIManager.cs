@@ -72,6 +72,7 @@ namespace ParkSeyang
             var allEventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             EventSystem primaryES = null;
 
+            // 1. 이미 DDOL에 있는 것을 우선적으로 선택
             foreach (var es in allEventSystems)
             {
                 if (es.gameObject.scene.name == "DontDestroyOnLoad")
@@ -81,6 +82,7 @@ namespace ParkSeyang
                 }
             }
 
+            // 2. 없다면 새로 로드된 것 중 하나를 DDOL로 승격
             foreach (var es in allEventSystems)
             {
                 if (es == null || es.gameObject.scene.name == "DontDestroyOnLoad") continue;
@@ -96,10 +98,15 @@ namespace ParkSeyang
                 }
             }
 
+            // [보강] EventSystem 강제 활성화 및 Input Module 갱신 유도
             if (primaryES != null)
             {
-                primaryES.gameObject.SetActive(true);
+                primaryES.gameObject.SetActive(false);
+                primaryES.gameObject.SetActive(true); // 껐다 켜서 모듈 재초기화 유도
                 primaryES.enabled = true;
+                
+                // 포커스 강제 설정 (모바일 터치 응답성 향상)
+                primaryES.firstSelectedGameObject = null; 
             }
         }
 

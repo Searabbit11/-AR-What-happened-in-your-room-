@@ -25,17 +25,43 @@ namespace ParkSeyang
         [SerializeField] private WaterTankSystem waterTankSystem;
         [SerializeField] private ARObjectSpawner arObjectSpawner;
 
+        [Header("Player References")]
+        [Tooltip("플레이어의 WaterGun 컴포넌트를 연결하세요.")]
+        [SerializeField] private WaterGun playerWaterGun;
+        
+        [Tooltip("플레이어의 몸체 콜라이더를 연결하세요.")]
+        [SerializeField] private Collider playerCollider;
+
         public ARScanProvider ScanProvider => arScanProvider;
         public WaterTankSystem TankSystem => waterTankSystem;
         public ARObjectSpawner ObjectSpawner => arObjectSpawner;
+        public WaterGun PlayerWaterGun => playerWaterGun;
+        public Collider PlayerCollider => playerCollider;
         #endregion
 
         #region 공유 상태 데이터 (Shared State Data)
         [field: SerializeField] public float ScanProgress { get; set; } = 0f;
         
         public bool IsControlLocked { get; private set; } = true;
-        public bool IsRefilling { get; set; } = false;
+
+        private bool isRefilling = false;
+        public bool IsRefilling
+        {
+            get => isRefilling;
+            set
+            {
+                if (isRefilling != value)
+                {
+                    isRefilling = value;
+                    OnRefillStateChanged?.Invoke(isRefilling);
+                }
+            }
+        }
+
         public bool IsNearWaterTank { get; set; } = false; 
+
+        // [추가] 충전 상태 변경 이벤트
+        public Action<bool> OnRefillStateChanged;
         #endregion
 
         #region 상태 머신 필드 (State Machine Fields)
@@ -46,7 +72,6 @@ namespace ParkSeyang
         #region 유니티 생명주기 (Unity Lifecycle)
         private void Awake()
         {
-            // [핵심] 씬 내 로컬 인스턴스 설정
             if (Instance == null)
             {
                 Instance = this;
