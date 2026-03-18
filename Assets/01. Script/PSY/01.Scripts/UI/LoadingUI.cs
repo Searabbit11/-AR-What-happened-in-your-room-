@@ -40,7 +40,7 @@ namespace ParkSeyang
             var minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), delayType: DelayType.Realtime, cancellationToken: token);
 
             // 2. 실제 유저 데이터 로딩 시작
-            var dataLoadingTask = UserDataManager.Instance.LoadUserDataAsync();
+            var dataLoadingTask = UserDataManager.Instance.LoadUserDataAsync(UserDataManager.Instance.LastLoginId);
 
             // 3. 두 작업이 모두 완료될 때까지 대기
             await UniTask.WhenAll(minWaitTask, dataLoadingTask);

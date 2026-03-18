@@ -17,6 +17,11 @@ namespace ParkSeyang
         public bool IsDataLoaded { get; private set; }
 
         /// <summary>
+        /// 로그인 성공 시 입력했던 ID를 로딩 프로세스에 전달하기 위해 임시 보관합니다.
+        /// </summary>
+        public string LastLoginId { get; set; }
+
+        /// <summary>
         /// 유저 데이터가 변경되거나 새로 로드되었을 때 발생하는 이벤트입니다.
         /// </summary>
         public Action OnUserDataChanged;
@@ -33,7 +38,7 @@ namespace ParkSeyang
         /// <summary>
         /// 서버 또는 로컬 저장소로부터 유저 데이터를 비동기적으로 불러옵니다 (하이브리드 로직).
         /// </summary>
-        public async UniTask LoadUserDataAsync()
+        public async UniTask LoadUserDataAsync(string loginId)
         {
             IsDataLoaded = false;
             
@@ -52,7 +57,6 @@ namespace ParkSeyang
                 Debug.Log("[UserDataManager] Fetching data from Cloud...");
                 var docRef = FirebaseFirestore.DefaultInstance.Collection(COLLECTION_NAME).Document(uid);
                 
-                // [개선] 5초 안에 응답이 없으면 타임아웃 발생시켜 로컬로 전환
                 var snapshot = await docRef.GetSnapshotAsync().AsUniTask().Timeout(TimeSpan.FromSeconds(5));
                 UserData localData = LoadLocal(uid);
 
@@ -68,20 +72,23 @@ namespace ParkSeyang
                 if (serverData != null && localData != null)
                 {
                     CurrentUserData = (localData.lastUpdated > serverData.lastUpdated) ? localData : serverData;
+                    // 이름(ID)이 누락된 경우 보정
+                    if (string.IsNullOrEmpty(CurrentUserData.userId)) CurrentUserData.userId = loginId;
+                    
                     if (localData.lastUpdated > serverData.lastUpdated) await SaveUserDataAsync(); 
                 }
                 else
                 {
-                    CurrentUserData = serverData ?? localData ?? new UserData { userId = uid };
+                    // [핵심 수정] 데이터가 전혀 없는 신규 유저일 경우, 입력받은 loginId와 발급받은 uid로 생성
+                    CurrentUserData = serverData ?? localData ?? new UserData(loginId, uid);
                 }
 
                 if (CurrentUserData != null) SaveLocal(uid, CurrentUserData);
             }
             catch (Exception e)
             {
-                // 타임아웃 포함 모든 에러 처리
                 Debug.LogError($"[UserDataManager] Load failed or timed out: {e.Message}. Fallback to local.");
-                CurrentUserData = LoadLocal(uid) ?? new UserData { userId = uid };
+                CurrentUserData = LoadLocal(uid) ?? new UserData(loginId, uid);
             }
 
             IsDataLoaded = true;
@@ -97,6 +104,9 @@ namespace ParkSeyang
             if (CurrentUserData == null) return;
             string uid = JSH.FirebaseAuthManager.Instance?.CurrentUser?.UserId;
             if (string.IsNullOrEmpty(uid)) return;
+
+            // [추가] 저장 시점에 날짜와 시간 정보를 강제로 갱신합니다.
+            CurrentUserData.UpdateTimestamp();
 
             // 1. 로컬 저장 (백업)
             SaveLocal(uid, CurrentUserData);
@@ -151,6 +161,35 @@ namespace ParkSeyang
         {
             CurrentUserData = null;
             IsDataLoaded = false;
+        }
+
+        /// <summary>
+        /// 새로운 점수를 받아 기존 최고 기록보다 높으면 갱신하고 서버와 로컬에 즉시 저장합니다.
+        /// </summary>
+        public async UniTask<bool> TryUpdateBestScore(int newScore)
+        {
+            if (CurrentUserData == null)
+            {
+                Debug.LogWarning("[UserDataManager] User data is not loaded!");
+                return false;
+            }
+
+            // 1. 기존 기록보다 높은지 확인
+            if (newScore > CurrentUserData.bestScore)
+            {
+                int oldScore = CurrentUserData.bestScore;
+                CurrentUserData.bestScore = newScore;
+                
+                Debug.Log($"[UserDataManager] New Best Score! {oldScore} -> {newScore}. Saving...");
+
+                // 2. 서버와 로컬에 즉시 동기화 (UpdateTimestamp는 Save 내부에서 처리됨)
+                await SaveUserDataAsync();
+                
+                return true;
+            }
+
+            Debug.Log($"[UserDataManager] Current score ({newScore}) is not higher than best score ({CurrentUserData.bestScore}).");
+            return false;
         }
     }
 }

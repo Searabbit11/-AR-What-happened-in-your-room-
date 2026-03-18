@@ -162,10 +162,10 @@ namespace ParkSeyang
         {
             if (userIdText != null)
             {
-                // [수정] UserDataManager에서 실제 유저의 닉네임을 가져와서 출력합니다.
+                // [수정] UserDataManager에서 실제 유저의 ID를 가져와서 출력합니다.
                 if (UserDataManager.Instance != null && UserDataManager.Instance.CurrentUserData != null)
                 {
-                    userIdText.text = UserDataManager.Instance.CurrentUserData.userName;
+                    userIdText.text = UserDataManager.Instance.CurrentUserData.userId;
                 }
                 else
                 {

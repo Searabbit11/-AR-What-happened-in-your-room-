@@ -78,6 +78,12 @@ namespace ParkSeyang
 
             if (success == true)
             {
+                // [수정] 로그인 성공 시 입력한 ID를 보관하여 로딩 씬에서 사용할 수 있게 합니다.
+                if (UserDataManager.Instance != null)
+                {
+                    UserDataManager.Instance.LastLoginId = idInput.text;
+                }
+
                 Debug.Log("[LoginUI] Login successful! Waiting 1s for transition (Realtime)...");
                 // [수정] Time.timeScale 영향 없이 무조건 1초를 기다리도록 Realtime 설정
                 await UniTask.Delay(System.TimeSpan.FromSeconds(1), delayType: DelayType.Realtime); 

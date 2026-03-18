@@ -31,39 +31,28 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// 이번 판의 결과를 유저 데이터(재화) 및 랭킹 시스템(점수)에 각각 저장합니다.
+        /// 이번 판의 결과를 유저 데이터(최고 기록)에 저장하고 랭킹을 갱신합니다.
         /// </summary>
         private async UniTaskVoid SaveResultAsync()
         {
             if (GameStatusController.IsInitialized == false) return;
             int finalScore = GameStatusController.Instance.CurrentScore;
 
-            // 병렬 저장을 위한 태스크 리스트
-            var tasks = new System.Collections.Generic.List<UniTask>();
-
-            // 1. [개인 재화 저장] (UserDataManager - /users/{uid})
+            // 1. [최고 점수 갱신 및 개인 데이터 저장]
             if (UserDataManager.IsInitialized == true && UserDataManager.Instance.IsDataLoaded == true)
             {
-                var data = UserDataManager.Instance.CurrentUserData;
-                data.gold += finalScore; // 1점당 1골드
-                data.UpdateTimestamp();
-                tasks.Add(UserDataManager.Instance.SaveUserDataAsync());
-                Debug.Log($"[ResultState] Syncing resource: +{finalScore} Gold.");
+                // TryUpdateBestScore 내부에서 기존 기록과 비교 후, 갱신 시 자동 저장(SaveUserDataAsync)을 수행합니다.
+                await UserDataManager.Instance.TryUpdateBestScore(finalScore);
             }
 
-            // 2. [랭킹 점수 업로드] (JSH.ScoreUIController - /rankings/{uid} 등)
+            // 2. [랭킹 시스템 동기화] (팀원 시스템 브릿지 - 추후 통합 예정)
             if (JSH.ScoreUIController.Instance != null)
             {
-                tasks.Add(JSH.ScoreUIController.Instance.UpdateScoreAndBoardAsync(finalScore));
-                Debug.Log($"[ResultState] Uploading ranking score: {finalScore}");
+                await JSH.ScoreUIController.Instance.UpdateScoreAndBoardAsync(finalScore);
+                Debug.Log($"[ResultState] Ranking sync request sent: {finalScore}");
             }
 
-            // 모든 저장이 완료될 때까지 대기
-            if (tasks.Count > 0)
-            {
-                await UniTask.WhenAll(tasks);
-                Debug.Log("[ResultState] All data sync (Resource & Ranking) completed.");
-            }
+            Debug.Log("[ResultState] Data sync process finished.");
         }
 
         public override void UpdateState() { }

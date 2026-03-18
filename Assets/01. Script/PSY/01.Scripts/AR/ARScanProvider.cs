@@ -55,9 +55,9 @@ namespace ParkSeyang
 
         private void HandleTrackablesChanged(ARTrackablesChangedEventArgs<ARPlane> args)
         {
-            // [추가] 새로 감지되거나 업데이트된 평면들에 시각적 오프셋 적용
-            foreach (var plane in args.added) ApplyVisualOffset(plane);
-            foreach (var plane in args.updated) ApplyVisualOffset(plane);
+            // [추가] 새로 감지되거나 업데이트된 평면들에 시각적 오프셋 적용 (잠시 주석 처리)
+            // foreach (var plane in args.added) ApplyVisualOffset(plane);
+            // foreach (var plane in args.updated) ApplyVisualOffset(plane);
 
             // 면적 계산 업데이트
             UpdateTotalAreaAABB();
@@ -77,8 +77,8 @@ namespace ParkSeyang
             // ARPlane의 자식들(MeshRenderer 등 비주얼 요소)을 모두 찾아 오프셋 적용
             foreach (Transform child in plane.transform)
             {
-                // 로컬 좌표계에서 Y축(노멀 방향) 아래로 이동
-                child.localPosition = new Vector3(0, planeVisualOffset, 0);
+                // 로컬 좌표계에서 Y축(노멀 방향) 아래로 이동 (잠시 주석 처리)
+                // child.localPosition = new Vector3(0, planeVisualOffset, 0);
             }
         }
 
