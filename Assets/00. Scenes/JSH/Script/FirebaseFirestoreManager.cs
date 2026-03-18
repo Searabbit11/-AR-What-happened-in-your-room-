@@ -6,12 +6,12 @@ namespace JSH
     using Cysharp.Threading.Tasks;
     using Firebase;
     using Firebase.Firestore;
-    using Newtonsoft.Json; // Newtonsoft.json 활용
+    using Newtonsoft.Json;
     using UnityEngine;
 
-    /// <summary>
-    /// [가이드 반영] 직렬화를 위한 유저 프로필 데이터 구조
-    /// </summary>
+    
+    // [가이드 반영] 직렬화를 위한 유저 프로필 데이터 구조
+    
     [Serializable]
     public sealed class UserProfile
     {
@@ -20,7 +20,7 @@ namespace JSH
         public int bestScore;
         public string lastUpdated;
 
-        public UserProfile() { } // 기본 생성자 (Json 역직렬화용)
+        public UserProfile() { }
 
         public UserProfile(string id, string name, int score)
         {
@@ -33,26 +33,26 @@ namespace JSH
 
     public sealed class FirebaseFirestoreManager : MonoBehaviour
     {
-        private static FirebaseFirestoreManager _instance;
-        public static FirebaseFirestoreManager Instance => _instance;
+        private static FirebaseFirestoreManager instance;
+        public static FirebaseFirestoreManager Instance => instance;
 
-        private FirebaseFirestore _db;
-        private const string SCORE_COLLECTION = "Rankings"; // 가이드 권장 컬렉션 명
+        private FirebaseFirestore db;
+        private const string SCORE_COLLECTION = "Rankings";
         private string LocalSavePath => Path.Combine(Application.persistentDataPath, "user_profile.json");
         
         // 초기화 완료 여부를 추적하기 위한 소스
-        private readonly UniTaskCompletionSource _initCompletionSource = new();
-        public UniTask WaitUntilInitialized => _initCompletionSource.Task;
+        private readonly UniTaskCompletionSource initCompletionSource = new();
+        public UniTask WaitUntilInitialized => initCompletionSource.Task;
 
         private void Awake()
         {
-            if (_instance != null && _instance != this)
+            if (instance != null && instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
 
-            _instance = this;
+            instance = this;
             DontDestroyOnLoad(gameObject);
             
             InitializeFirestore().Forget();
@@ -66,31 +66,31 @@ namespace JSH
                 
                 if (status == DependencyStatus.Available)
                 {
-                    _db = FirebaseFirestore.DefaultInstance;
+                    db = FirebaseFirestore.DefaultInstance;
                     Debug.Log("[FirebaseFirestoreManager] Firestore initialized successfully.");
-                    _initCompletionSource.TrySetResult();
+                    initCompletionSource.TrySetResult();
                 }
                 else
                 {
                     Debug.LogError($"[FirebaseFirestoreManager] Could not resolve all Firebase dependencies: {status}");
-                    _initCompletionSource.TrySetException(new Exception($"Firebase dependencies not met: {status}"));
+                    initCompletionSource.TrySetException(new Exception($"Firebase dependencies not met: {status}"));
                 }
             }
             catch (Exception e)
             {
                 Debug.LogException(e);
-                _initCompletionSource.TrySetException(e);
+                initCompletionSource.TrySetException(e);
             }
         }
 
-        /// <summary>
-        /// [가이드 반영] 유저 데이터를 Firestore에 업로드하고 로컬에 캐싱합니다.
-        /// </summary>
+       
+        //[가이드 반영] 유저 데이터를 Firestore에 업로드하고 로컬에 캐싱합니다.
+        
         public async UniTask UploadScoreWithCacheAsync(string userId, int score)
         {
             await WaitUntilInitialized;
 
-            if (_db == null) return;
+            if (db == null) return;
 
             // 1. 기존 데이터 확인 (현재 점수가 최고 점수일 때만 업로드)
             UserProfile currentProfile = LoadLocalProfile();
@@ -116,7 +116,7 @@ namespace JSH
             try
             {
                 // Rankings (Collection) / {UID} (Document)
-                await _db.Collection(SCORE_COLLECTION).Document(userId).SetAsync(scoreData).AsUniTask();
+                await db.Collection(SCORE_COLLECTION).Document(userId).SetAsync(scoreData).AsUniTask();
                 Debug.Log($"[FirebaseFirestoreManager] Firestore upload success: {score} for {userId}");
             }
             catch (Exception e)
@@ -153,19 +153,19 @@ namespace JSH
             }
         }
 
-        /// <summary>
-        /// 상위 점수 랭킹을 가져옵니다.
-        /// </summary>
+        
+        // 상위 점수 랭킹을 가져옵니다.
+        
         public async UniTask<List<Dictionary<string, object>>> GetTopScoresAsync(int limit = 10)
         {
             await WaitUntilInitialized;
 
-            if (_db == null) return null;
+            if (db == null) return null;
 
             try
             {
                 // 가이드 쿼리: OrderByDescending("bestScore").Limit(10)
-                var snapshot = await _db.Collection(SCORE_COLLECTION)
+                var snapshot = await db.Collection(SCORE_COLLECTION)
                     .OrderByDescending("bestScore")
                     .Limit(limit)
                     .GetSnapshotAsync()

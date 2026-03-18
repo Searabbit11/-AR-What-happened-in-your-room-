@@ -9,28 +9,28 @@
 
     public sealed class FirebaseAuthManager : MonoBehaviour
     {
-        private static FirebaseAuthManager _instance;
-        public static FirebaseAuthManager Instance => _instance;
+        private static FirebaseAuthManager instance;
+        public static FirebaseAuthManager Instance => instance;
 
         private const string ID_DOMAIN = "@2parkshinjo.com";
-        private FirebaseAuth _auth;
-        private FirebaseUser _user;
+        private FirebaseAuth auth;
+        private FirebaseUser user;
 
-        private readonly UniTaskCompletionSource _initCompletionSource = new();
-        private UniTask WaitUntilInitialized => _initCompletionSource.Task;
+        private readonly UniTaskCompletionSource initCompletionSource = new();
+        private UniTask WaitUntilInitialized => initCompletionSource.Task;
 
-        public FirebaseUser CurrentUser => _user;
-        public bool IsSignedIn => _user != null;
+        public FirebaseUser CurrentUser => user;
+        public bool IsSignedIn => user != null;
 
         private void Awake()
         {
-            if (_instance != null && _instance != this)
+            if (instance != null && instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
 
-            _instance = this;
+            instance = this;
             DontDestroyOnLoad(gameObject);
 
             InitializeFirebase().Forget();
@@ -45,20 +45,20 @@
 
                 if (dependencyStatus == DependencyStatus.Available)
                 {
-                    _auth = FirebaseAuth.DefaultInstance;
-                    _auth.StateChanged += OnAuthStateChanged;
+                    auth = FirebaseAuth.DefaultInstance;
+                    auth.StateChanged += OnAuthStateChanged;
                     UpdateUserReference();
-                    _initCompletionSource.TrySetResult();
+                    initCompletionSource.TrySetResult();
                 }
                 else
                 {
                     Debug.LogError($"Firebase dependencies not met: {dependencyStatus}");
-                    _initCompletionSource.TrySetException(new Exception("Firebase Init Failed"));
+                    initCompletionSource.TrySetException(new Exception("Firebase Init Failed"));
                 }
             }
             catch (Exception e)
             {
-                _initCompletionSource.TrySetException(e);
+                initCompletionSource.TrySetException(e);
             }
         }
 
@@ -66,10 +66,10 @@
 
         private void UpdateUserReference()
         {
-            if (_auth == null) return;
-            if (_auth.CurrentUser != _user)
+            if (auth == null) return;
+            if (auth.CurrentUser != user)
             {
-                _user = _auth.CurrentUser;
+                user = auth.CurrentUser;
             }
         }
 
@@ -88,7 +88,7 @@
             {
                 string email = GetEmailFromId(id);
                 Debug.Log($"[FirebaseAuthManager] Attempting CreateUserWithEmailAndPasswordAsync. Email: {email}");
-                await _auth.CreateUserWithEmailAndPasswordAsync(email, password)
+                await auth.CreateUserWithEmailAndPasswordAsync(email, password)
                     .AsUniTask()
                     .AttachExternalCancellation(linkedCts.Token);
 
@@ -120,7 +120,7 @@
             {
                 string email = GetEmailFromId(id);
                 Debug.Log($"[FirebaseAuthManager] Attempting SignInWithEmailAndPasswordAsync. Email: {email}");
-                await _auth.SignInWithEmailAndPasswordAsync(email, password)
+                await auth.SignInWithEmailAndPasswordAsync(email, password)
                     .AsUniTask()
                     .AttachExternalCancellation(linkedCts.Token);
 
@@ -154,16 +154,16 @@
 
         public void SignOut()
         {
-            _auth?.SignOut();
-            _user = null;
+            auth?.SignOut();
+            user = null;
         }
 
         private void OnDestroy()
         {
-            if (_auth != null)
+            if (auth != null)
             {
-                _auth.StateChanged -= OnAuthStateChanged;
-                _auth = null;
+                auth.StateChanged -= OnAuthStateChanged;
+                auth = null;
             }
         }
     }

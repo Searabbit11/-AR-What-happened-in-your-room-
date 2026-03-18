@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace JSH
 {
     using UnityEngine;
-    using TMPro; // TextMeshPro namespace
+    using TMPro;
     using Cysharp.Threading.Tasks;
     using System.Text;
 
