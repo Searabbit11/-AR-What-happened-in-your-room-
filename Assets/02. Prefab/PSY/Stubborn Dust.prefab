@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1591359261264842020}
   - component: {fileID: 1235373706972619071}
   - component: {fileID: 2644140007873652684}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Stubborn Dust
   m_TagString: Untagged
   m_Icon: {fileID: 0}

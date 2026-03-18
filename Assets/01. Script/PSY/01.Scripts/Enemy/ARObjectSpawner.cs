@@ -85,6 +85,20 @@ namespace ParkSeyang
         {
             if (currentSettings.prefab == null) yield break;
 
+            // [보강] 가용한 평면이 생길 때까지 대기 (최대 10초)
+            float waitTimer = 0f;
+            while (GetAvailablePlanes().Count == 0 && waitTimer < 10.0f)
+            {
+                waitTimer += Time.deltaTime;
+                yield return null;
+            }
+
+            if (GetAvailablePlanes().Count == 0)
+            {
+                Debug.LogWarning("[ARObjectSpawner] 10초 동안 가용한 평면을 찾지 못해 스폰을 시작할 수 없습니다.");
+                yield break;
+            }
+
             // [최적화] 인스펙터에서 설정한 난이도별 간격 적용
             var wait = new WaitForSeconds(currentSettings.spawnInterval);
 
@@ -92,7 +106,7 @@ namespace ParkSeyang
             SpawnBatch(currentSettings.prefab, currentSettings.initialSpawnCount);
 
             // 2. 주기적 추가 스폰
-            while (GameStatusController.Instance.GameTimer > 0)
+            while (GameStatusController.Instance != null && GameStatusController.Instance.GameTimer > 0)
             {
                 yield return wait;
 
