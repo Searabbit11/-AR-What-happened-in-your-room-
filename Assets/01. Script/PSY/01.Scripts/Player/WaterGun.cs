@@ -111,13 +111,23 @@ namespace ParkSeyang
 
             Ray ray = new Ray(muzzlePoint.position, muzzlePoint.forward);
             
-            if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, hitLayers))
+            // [안정성 강화] QueryTriggerInteraction.Collide를 추가하여 트리거인 HurtBox도 감지 가능하게 합니다.
+            if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, hitLayers, QueryTriggerInteraction.Collide))
             {
                 targetPoint.position = hit.point;
 
                 if (isSpraying == true && hitBox == null)
                 {
+                    // [중요] WaterBeam 프리팹 내부의 CleanupHitBox를 찾아 초기화합니다.
                     hitBox = GetComponentInChildren<CleanupHitBox>();
+                    
+                    if (hitBox != null)
+                    {
+                        // 1. 공격력 및 레이어 정보 주입
+                        hitBox.Initialize(owner, hitLayers, cleaningPower);
+                        // 2. 세척 활성화 (OnTriggerStay 작동)
+                        hitBox.SetActive(true);
+                    }
                 }
 
                 if (hitBox != null)

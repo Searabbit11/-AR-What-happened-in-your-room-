@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3270411712773362685}
   - component: {fileID: 7574807672491698493}
   - component: {fileID: 5453140975488155040}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Flash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4847,7 +4847,7 @@ GameObject:
   - component: {fileID: 3810537386175188808}
   - component: {fileID: 4983268638556942400}
   - component: {fileID: 2640166422017798540}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Hit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4872,6 +4872,7 @@ Transform:
   - {fileID: 333441589140392756}
   - {fileID: 6181039090278409401}
   - {fileID: 2988023030702305154}
+  - {fileID: 7618071348487686326}
   m_Father: {fileID: 2927307018972412363}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!198 &4983268638556942400
@@ -9688,7 +9689,7 @@ GameObject:
   - component: {fileID: 80268369902058800}
   - component: {fileID: 6745032143298779150}
   - component: {fileID: 811351276780948565}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Cast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14591,7 +14592,7 @@ GameObject:
   - component: {fileID: 2988023030702305154}
   - component: {fileID: 5806303419161232896}
   - component: {fileID: 4676843926530278692}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Flash (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19416,6 +19417,101 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!1 &2739975961529298237
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7618071348487686326}
+  - component: {fileID: 7849462470462559714}
+  - component: {fileID: 8801599629954958065}
+  - component: {fileID: 2125088242093757303}
+  m_Layer: 2
+  m_Name: HitBox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7618071348487686326
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2739975961529298237}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3810537386175188808}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7849462470462559714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2739975961529298237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 321aa1d2a89086f48885d454a00af4d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.CleanupHitBox
+  hitInterval: 0.05
+--- !u!135 &8801599629954958065
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2739975961529298237}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.14
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!54 &2125088242093757303
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2739975961529298237}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &2978161431249642941
 GameObject:
   m_ObjectHideFlags: 0
@@ -19428,7 +19524,7 @@ GameObject:
   - component: {fileID: 4480367129021753055}
   - component: {fileID: 2565919293658907783}
   - component: {fileID: 8383148184690859289}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Splash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24354,7 +24450,7 @@ GameObject:
   - component: {fileID: 563771082100549239}
   - component: {fileID: 7079336257705331786}
   - component: {fileID: 1586897460164155516}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Cast (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -29256,8 +29352,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2927307018972412363}
   - component: {fileID: 8369116964179515067}
-  - component: {fileID: 1969315327888566688}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: WaterBeam
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -29302,19 +29397,6 @@ MonoBehaviour:
   _HitEffect: {fileID: 4983268638556942400}
   _BodyTip: {fileID: 1311369321759718800}
   _ScaleSpeed: 1000
---- !u!114 &1969315327888566688
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4837343242800250203}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 321aa1d2a89086f48885d454a00af4d5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.CleanupHitBox
-  hitInterval: 0.05
 --- !u!1 &6047285389234487748
 GameObject:
   m_ObjectHideFlags: 0
@@ -29326,7 +29408,7 @@ GameObject:
   - component: {fileID: 2927482600414993763}
   - component: {fileID: 1311369321759718800}
   - component: {fileID: 7842539025586661133}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: BodyTip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -34164,7 +34246,7 @@ GameObject:
   - component: {fileID: 7292011976350388159}
   - component: {fileID: 1945640770350501458}
   - component: {fileID: 1726132504150539947}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: BeamBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -39081,7 +39163,7 @@ GameObject:
   - component: {fileID: 6181039090278409401}
   - component: {fileID: 8649224374840905611}
   - component: {fileID: 2563020401314802014}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Flash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43917,7 +43999,7 @@ GameObject:
   - component: {fileID: 2842397877948668716}
   - component: {fileID: 666755033530876270}
   - component: {fileID: 3117950378339707942}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: BeamBody (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -48762,7 +48844,7 @@ GameObject:
   - component: {fileID: 8670528432929811900}
   - component: {fileID: 521923039722722568}
   - component: {fileID: 2434772586101316620}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: WaterballCast
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -53656,7 +53738,7 @@ GameObject:
   - component: {fileID: 333441589140392756}
   - component: {fileID: 2023712783128759317}
   - component: {fileID: 6707138237873356173}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: SplashDrops
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -58550,7 +58632,7 @@ GameObject:
   - component: {fileID: 143713419532428381}
   - component: {fileID: 1595833223389578277}
   - component: {fileID: 7347717918650714986}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: BeamBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -63388,7 +63470,7 @@ GameObject:
   - component: {fileID: 1639188895889380848}
   - component: {fileID: 7872154574053049255}
   - component: {fileID: 125894284063895101}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: BeamCast
   m_TagString: Untagged
   m_Icon: {fileID: 0}

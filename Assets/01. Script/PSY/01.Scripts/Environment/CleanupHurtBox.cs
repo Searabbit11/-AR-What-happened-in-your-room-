@@ -33,6 +33,12 @@ namespace ParkSeyang
                 hurtCollider = GetComponent<Collider>();
             }
 
+            // [안정성 강화] 콜라이더를 트리거로 설정하여 물리 간섭 방지 및 판정 일관성 확보
+            if (hurtCollider != null)
+            {
+                hurtCollider.isTrigger = true;
+            }
+
             if (CleanupSystem.IsInitialized == true && hurtCollider != null)
             {
                 CleanupSystem.Instance.AddCleanTarget(hurtCollider, this);

@@ -608,7 +608,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ARScanProvider
   planeManager: {fileID: 231787202}
   planeVisualOffset: -0.02
-  targetHorizontalArea: 10
+  targetHorizontalArea: 20
   groupingDistance: 0.1
 --- !u!4 &207966328
 Transform:
@@ -1533,6 +1533,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 384
   cleaningPower: 25
+  hitBox: {fileID: 0}
   currentWaterAmount: 100
   maxWaterAmount: 100
   consumptionRate: 10

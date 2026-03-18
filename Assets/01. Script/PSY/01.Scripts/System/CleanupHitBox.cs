@@ -38,18 +38,38 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// 외부에서 레이캐스트 히트 지점을 전달받아 판정을 수행합니다.
+        /// 범위 판정(AoE)을 위한 트리거 감지 로직입니다.
+        /// WaterBeam 끝의 Sphere Collider 영역에 들어온 대상을 실시간으로 세척합니다.
+        /// </summary>
+        private void OnTriggerStay(Collider other)
+        {
+            if (isActive == false || other == null) return;
+
+            // 1. 레이어 체크 (설정된 타겟 레이어만 판정)
+            if (((1 << other.gameObject.layer) & targetLayers) == 0) return;
+
+            // 2. CleanupSystem을 통해 인터페이스 획득 및 판정 진행
+            if (CleanupSystem.Instance != null)
+            {
+                ICleanTargetPart targetPart = CleanupSystem.Instance.GetCleanTarget(other);
+                if (targetPart != null && targetPart.gameObject.activeInHierarchy == true)
+                {
+                    // 트리거 접촉 지점 또는 오브젝트 중심점을 히트 포인트로 전달
+                    ProcessCleaning(targetPart, other.ClosestPoint(transform.position));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 기존 레이캐스트 방식과의 하위 호환성을 유지합니다.
         /// </summary>
         public void CheckHit(Collider hitCollider, Vector3 hitPoint)
         {
             if (isActive == false || hitCollider == null) return;
 
-            // [핵심] CleanupSystem으로부터 인터페이스 타입으로 타겟 파트를 즉시 획득
             if (CleanupSystem.Instance != null)
             {
                 ICleanTargetPart targetPart = CleanupSystem.Instance.GetCleanTarget(hitCollider);
-                
-                // 인터페이스를 통해 객체의 유효성(gameObject)과 위치(transform)를 즉시 확인
                 if (targetPart != null && targetPart.gameObject.activeInHierarchy == true)
                 {
                     ProcessCleaning(targetPart, hitPoint);
@@ -79,6 +99,9 @@ namespace ParkSeyang
             };
 
             CleanupSystem.Instance.InvokeCleanEvent(cleanEvent);
+
+            // [디버그] 판정 성공 시 로그 출력 (타겟 정보, 세척력, 히트 지점)
+            Debug.Log($"<color=cyan>[CleanupHitBox]</color> <b>Hit Success!</b> Target: {target.gameObject.name} | Power: {cleanEvent.Power:F2} | Pos: {hitPoint}");
             
             // 3. 인터페이스 참조를 키로 하여 마지막 판정 시간 갱신
             lastHitTimeDic[target] = currentTime;
