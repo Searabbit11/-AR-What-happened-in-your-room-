@@ -29,7 +29,7 @@ namespace ParkSeyang
         private void Update()
         {
             // 플레이어가 범위 내에 있고, 유효한 물총 정보가 있으며, 시스템에서 충전 버튼을 눌렀을 때(IsRefilling)만 충전을 수행합니다.
-            if (isPlayerInRange == true && cachedWaterGun != null && InGameSystem.Instance.IsRefilling == true)
+            if (isPlayerInRange == true && cachedWaterGun != null && InGameSystem.Instance != null && InGameSystem.Instance.IsRefilling == true)
             {
                 PerformCharging();
             }
@@ -40,7 +40,7 @@ namespace ParkSeyang
             if (other == playerCollider)
             {
                 isPlayerInRange = true;
-                if (InGameSystem.IsInitialized == true) InGameSystem.Instance.IsNearWaterTank = true;
+                if (InGameSystem.Instance != null) InGameSystem.Instance.IsNearWaterTank = true;
                 Debug.Log("[WaterTank] 충전 범위에 진입했습니다. 버튼을 눌러 충전을 시작하세요.");
             }
         }
@@ -50,7 +50,7 @@ namespace ParkSeyang
             if (other == playerCollider)
             {
                 isPlayerInRange = false;
-                if (InGameSystem.IsInitialized == true) 
+                if (InGameSystem.Instance != null) 
                 {
                     InGameSystem.Instance.IsNearWaterTank = false;
                     InGameSystem.Instance.IsRefilling = false; // 범위를 벗어나면 충전 상태 강제 해제

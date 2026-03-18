@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using TMPro;
 
 namespace ParkSeyang
@@ -7,7 +8,7 @@ namespace ParkSeyang
     /// <summary>
     /// 인게임 HUD(조준점, 시간, 점수, 물 게이지 및 발사 버튼)를 관리하는 UI입니다.
     /// </summary>
-    public class HUDUI : BaseUI
+    public class HUDUI : BaseUI, IPointerDownHandler, IPointerUpHandler
     {
         public override UIType UIType => UIType.HUD;
         public override bool IsPopup => false;
@@ -54,13 +55,47 @@ namespace ParkSeyang
             // [보강] 물총 참조 캐싱
             cachedWaterGun = Object.FindAnyObjectByType<WaterGun>();
 
-            // 버튼 이벤트 연결
+            // [참고] 모바일 조작을 위해 기존 onClick 대신 Pointer 이벤트를 사용합니다.
             if (waterButton != null)
             {
                 waterButton.onClick.RemoveAllListeners();
-                waterButton.onClick.AddListener(OnWaterButtonClicked);
+                // waterButton.onClick.AddListener(OnWaterButtonClicked); // 제거됨
             }
         }
+
+        #region Pointer Events (Mobile Control)
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.pointerEnter != waterButton.gameObject) return;
+
+            if (cachedWaterGun == null) cachedWaterGun = Object.FindAnyObjectByType<WaterGun>();
+            if (cachedWaterGun == null) return;
+
+            // 1. 물이 부족하면 충전 모드 토글 (기존 ToggleSpray 활용)
+            if (cachedWaterGun.CurrentWater <= 0.1f)
+            {
+                cachedWaterGun.ToggleSpray();
+            }
+            // 2. 물이 있으면 발사 시작
+            else
+            {
+                cachedWaterGun.StartSpraying();
+            }
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (eventData.pointerEnter != waterButton.gameObject) return;
+
+            // 발사 중지
+            if (cachedWaterGun != null)
+            {
+                cachedWaterGun.StopSpraying();
+            }
+        }
+
+        #endregion
 
         private void OnEnable()
         {
@@ -82,7 +117,7 @@ namespace ParkSeyang
         private void OnDisable()
         {
             // 이벤트 구독 해제 (안정성 확보)
-            if (GameStatusController.IsInitialized == true && GameStatusController.Instance != null)
+            if (GameStatusController.Instance != null)
             {
                 var status = GameStatusController.Instance;
                 status.OnWaterChanged -= UpdateWaterUI;
@@ -151,23 +186,7 @@ namespace ParkSeyang
             }
         }
 
-
         #endregion
-
-        private void OnWaterButtonClicked()
-        {
-            // 물총 발사 토글 호출
-            if (cachedWaterGun != null)
-            {
-                cachedWaterGun.ToggleSpray();
-            }
-            else
-            {
-                // [방어] 만약 물총을 못찾았다면 다시 시도
-                cachedWaterGun = Object.FindAnyObjectByType<WaterGun>();
-                cachedWaterGun?.ToggleSpray();
-            }
-        }
 
         public override void Open()
         {
