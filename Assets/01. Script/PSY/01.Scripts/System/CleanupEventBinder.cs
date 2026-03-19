@@ -82,6 +82,7 @@ namespace ParkSeyang
 
         private void OnStartSpraying(ICleanAgent agent, Transform muzzle, Transform target)
         {
+            // [보안] 에이전트가 null이면 로직을 수행하지 않습니다.
             if (agent == null || muzzle == null || target == null) return;
             if (effectData == null || effectData.waterBeamPrefab == null) return;
 
@@ -129,6 +130,9 @@ namespace ParkSeyang
 
         private void OnStopSpraying(ICleanAgent agent)
         {
+            // [보안] 에이전트가 null이면 딕셔너리 조회를 시도하지 않습니다.
+            if (agent == null) return;
+
             if (beamInstances.TryGetValue(agent, out BeamVfx beam))
             {
                 beam.Stop();

@@ -31,14 +31,28 @@ namespace ParkSeyang
         /// </summary>
         public void SpawnWaterTank()
         {
-            if (waterTankPrefab == null || planeManager == null) return;
+            StopAllCoroutines();
+            StartCoroutine(RoutineSpawnWaterTank());
+        }
+
+        private System.Collections.IEnumerator RoutineSpawnWaterTank()
+        {
+            if (waterTankPrefab == null || planeManager == null) yield break;
+
+            // [보강] 가용한 평면이 생길 때까지 대기 (최대 10초)
+            float waitTimer = 0f;
+            while (FindLargestHorizontalPlane() == null && waitTimer < 10.0f)
+            {
+                waitTimer += Time.deltaTime;
+                yield return null;
+            }
 
             ARPlane largestPlane = FindLargestHorizontalPlane();
 
             if (largestPlane == null)
             {
-                Debug.LogWarning("[WaterTankSystem] 물탱크를 배치할 수 있는 수평 평면이 없습니다.");
-                return;
+                Debug.LogWarning("[WaterTankSystem] 10초 동안 물탱크를 배치할 수 있는 수평 평면을 찾지 못했습니다.");
+                yield break;
             }
 
             // 평면의 중심에서 오프셋만큼 위로 이동
@@ -67,7 +81,8 @@ namespace ParkSeyang
 
             foreach (var plane in planeManager.trackables)
             {
-                if (plane.alignment != PlaneAlignment.HorizontalUp) continue;
+                // [보강] 트래킹 상태가 유효한 수평 평면만 선택합니다.
+                if (plane.trackingState == TrackingState.None || plane.alignment != PlaneAlignment.HorizontalUp) continue;
 
                 float area = plane.size.x * plane.size.y;
                 if (area > maxArea)

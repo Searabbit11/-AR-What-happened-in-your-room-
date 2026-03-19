@@ -68,19 +68,17 @@ namespace ParkSeyang
             // 1. 현재 결과 UI 끄기
             UIManager.Instance.SetUIActive(UIType.Result, false);
 
-            // 2. 데이터 초기화 (150초, 물 100%)
-            if (GameStatusController.Instance != null)
-            {
-                GameStatusController.Instance.ResetStatus(InGameSystem.DEFAULT_GAME_DURATION, InGameSystem.MAX_WATER_CAPACITY);
-            }
-
-            // 3. 인게임 시스템을 카운트다운 상태로 되돌림
+            // 2. 인게임 시스템을 초기화(스캔) 상태로 되돌림
+            // InitializeState에서 데이터 리셋 및 스캔 활성화를 처리합니다.
             if (InGameSystem.Instance != null)
             {
-                InGameSystem.Instance.ChangeState<CountdownState>();
+                InGameSystem.Instance.ChangeState<InitializeState>();
             }
+
+            // 3. 스캔 UI 다시 활성화
+            UIManager.Instance.SetUIActive(UIType.ARPlaneScan, true);
             
-            Debug.Log("[ResultUI] Game Restarted. Transitioning to CountdownState.");
+            Debug.Log("[ResultUI] Game Restarted. Transitioning to InitializeState (Scan Phase).");
         }
     }
 }

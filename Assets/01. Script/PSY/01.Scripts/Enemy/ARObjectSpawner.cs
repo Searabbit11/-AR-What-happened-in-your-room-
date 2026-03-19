@@ -48,6 +48,16 @@ namespace ParkSeyang
             if (anchorManager == null) Debug.LogError("[ARObjectSpawner] anchorManager가 할당되지 않았습니다.");
         }
 
+        private void OnDisable()
+        {
+            // [핵심] 파괴되거나 비활성화될 때 코루틴을 반드시 중지하여 MissingReference를 방지합니다.
+            if (spawnCoroutine != null)
+            {
+                StopCoroutine(spawnCoroutine);
+                spawnCoroutine = null;
+            }
+        }
+
         private void InitializeSettingsCache()
         {
             settingsCache.Clear();
@@ -185,8 +195,8 @@ namespace ParkSeyang
             List<ARPlane> planes = new List<ARPlane>();
             foreach (var plane in planeManager.trackables)
             {
-                // [수정] 오직 수평(바닥) 평면만 포함합니다.
-                if (plane.alignment == PlaneAlignment.HorizontalUp)
+                // [보강] 트래킹 상태가 유효한 수평(바닥) 평면만 포함합니다.
+                if (plane != null && plane.trackingState != TrackingState.None && plane.alignment == PlaneAlignment.HorizontalUp)
                 {
                     planes.Add(plane);
                 }
@@ -233,9 +243,13 @@ namespace ParkSeyang
 
         public void ClearAllSpawnedObjects()
         {
-            foreach (var obj in spawnedObjects)
+            // [최적화] 리스트를 역순으로 순회하며 안전하게 제거합니다.
+            for (int i = spawnedObjects.Count - 1; i >= 0; i--)
             {
-                if (obj != null) Destroy(obj);
+                if (spawnedObjects[i] != null)
+                {
+                    Destroy(spawnedObjects[i]);
+                }
             }
             spawnedObjects.Clear();
         }
