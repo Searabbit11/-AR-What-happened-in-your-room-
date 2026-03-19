@@ -34,12 +34,21 @@ namespace ParkSeyang
         /// </summary>
         private async UniTask LoadingProcessAsync(CancellationToken token)
         {
+            // [방어 코드] 현재 씬이 실제로 'Loading' 씬일 때만 전체 프로세스를 수행합니다.
+            // 씬 전환 시 UIManager에 의해 임시로 열리는 경우에는 로직을 건너뜁니다.
+            string currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (currentSceneName.Contains("Loading") == false)
+            {
+                Debug.Log($"[LoadingUI] Skip loading process in scene: {currentSceneName}");
+                return;
+            }
+
             Debug.Log("[LoadingUI] Loading sequence started.");
 
-            // 1. [수정] 최소 연출 시간 보장을 위해 Realtime 타입으로 대기
+            // 1. 최소 연출 시간 보장을 위해 Realtime 타입으로 대기
             var minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), delayType: DelayType.Realtime, cancellationToken: token);
 
-            // 2. 실제 유저 데이터 로딩 시작
+            // 2. 실제 유저 데이터 로딩 시작 (이미 로드된 경우 UserDataManager 내부에서 처리됨)
             var dataLoadingTask = UserDataManager.Instance.LoadUserDataAsync(UserDataManager.Instance.LastLoginId);
 
             // 3. 두 작업이 모두 완료될 때까지 대기

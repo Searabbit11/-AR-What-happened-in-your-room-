@@ -608,7 +608,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ARScanProvider
   planeManager: {fileID: 231787202}
   arSession: {fileID: 1918566914}
-  planeVisualOffset: -0.02
+  planeVisualOffset: -0.1
   targetHorizontalArea: 20
   groupingDistance: 0.1
 --- !u!4 &207966328

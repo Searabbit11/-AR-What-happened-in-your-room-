@@ -79,7 +79,21 @@ namespace ParkSeyang
         // 편의를 위한 래퍼 메서드들
         public void ToLogin() => LoadScene(SceneType.Login);
         public void ToLoading() => LoadScene(SceneType.Loading);
-        public void ToLobby() => LoadScene(SceneType.Lobby);
+        
+        /// <summary>
+        /// 로비 씬으로 이동하면서 모든 인게임 데이터를 초기화합니다.
+        /// </summary>
+        public void ToLobby()
+        {
+            // [추가] 로비로 돌아갈 때 모든 게임 진행 데이터(스캔, 점수 등)를 깨끗하게 비웁니다.
+            if (GameStatusController.IsInitialized == true)
+            {
+                GameStatusController.Instance.ResetStatus();
+            }
+
+            LoadScene(SceneType.Lobby);
+        }
+
         public void ToGame() => LoadScene(SceneType.Game);
     }
 }

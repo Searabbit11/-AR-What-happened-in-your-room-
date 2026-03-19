@@ -40,6 +40,13 @@ namespace ParkSeyang
         /// </summary>
         public async UniTask LoadUserDataAsync(string loginId)
         {
+            // [추가] 이미 데이터가 로드된 상태라면 중복 로딩을 피합니다.
+            if (IsDataLoaded == true && CurrentUserData != null)
+            {
+                Debug.Log("[UserDataManager] Data is already loaded. Skipping redundant fetch.");
+                return;
+            }
+
             IsDataLoaded = false;
             
             // 1. UID 확인 (JSH 네임스페이스 활용)
