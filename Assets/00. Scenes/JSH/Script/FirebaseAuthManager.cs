@@ -49,6 +49,7 @@
                     auth.StateChanged += OnAuthStateChanged;
                     UpdateUserReference();
                     initCompletionSource.TrySetResult();
+                    Debug.Log("[FirebaseAuthManager] InitializeFirebase success.");
                 }
                 else
                 {

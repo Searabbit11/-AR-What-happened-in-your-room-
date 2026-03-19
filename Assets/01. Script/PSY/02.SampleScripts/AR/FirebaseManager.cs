@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,6 +8,7 @@ using Firebase.Firestore;
 using Firebase.Extensions;
 using System.Threading.Tasks;
 using System.Linq;
+using UnityEngine.Serialization;
 
 public class FirebaseManager : MonoBehaviour
 {
@@ -16,8 +18,8 @@ public class FirebaseManager : MonoBehaviour
     private FirebaseFirestore db;
     private FirebaseUser currentUser;
 
-    [SerializeField] private List<string> monsterInventory = new List<string>();
-    public List<string> MonsterInventory => monsterInventory;
+    [SerializeField] private List<string> inventory = new List<string>();
+    public List<string> MonsterInventory => inventory;
     public bool IsLoggedIn => currentUser != null;
     public string UserEmail => currentUser != null ? currentUser.Email : "Not Logged In";
 
@@ -50,14 +52,47 @@ public class FirebaseManager : MonoBehaviour
                 if (auth.CurrentUser != null)
                 {
                     currentUser = auth.CurrentUser;
-                    LoadUserInventory();
+                    //LoadUserInventory();
                 }
             }
+            
+            Debug.Log($"[Firebase] InitializeFirebase.Dependency Status: {dependencyStatus}");
         });
     }
 
     #region Auth Functions
 
+    public async Task<bool> SignInAnonymously()
+    {
+        try
+        {
+            await auth.SignInAnonymouslyAsync().ContinueWithOnMainThread(task =>
+            {
+                if (task.IsCanceled || task.IsFaulted)
+                {
+                    Debug.LogError($"SignInAnonymously : {task.Exception}");
+                    return;
+                }
+
+                var result = task.Result;
+                FirebaseUser newUser = result.User; //Firebase의 유저 정보를 갖고 있는 유저 객체
+            
+                Debug.Log("<color=green> Firebase SignInAnonymously Success </color=green>");
+                Debug.Log($"{newUser.UserId}, {newUser.DisplayName}, {newUser.Email}");
+            });
+
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"SignInAnonymously : {e.Message}");
+            return false;
+        }
+        
+        
+        
+    }
+    
     public Task<bool> SignUp(string email, string password)
     {
         return auth.CreateUserWithEmailAndPasswordAsync(email, password).ContinueWithOnMainThread(task => {
@@ -93,7 +128,7 @@ public class FirebaseManager : MonoBehaviour
         {
             auth.SignOut();
             currentUser = null;
-            monsterInventory.Clear();
+            inventory.Clear();
         }
     }
 
@@ -114,7 +149,7 @@ public class FirebaseManager : MonoBehaviour
                 var data = snapshot.ToDictionary();
                 if (data.ContainsKey("inventory") && data["inventory"] is List<object> list)
                 {
-                    monsterInventory = list.Select(x => x.ToString()).ToList();
+                    inventory = list.Select(x => x.ToString()).ToList();
                 }
             }
         });
@@ -124,10 +159,10 @@ public class FirebaseManager : MonoBehaviour
     {
         if (currentUser == null) return;
 
-        monsterInventory.Add(monsterId);
+        inventory.Add(monsterId);
 
         db.Collection("users").Document(currentUser.UserId)
-            .UpdateAsync("inventory", monsterInventory)
+            .UpdateAsync("inventory", inventory)
             .ContinueWithOnMainThread(task => {
                 if (task.IsFaulted) Debug.LogError("Update Failed");
             });
