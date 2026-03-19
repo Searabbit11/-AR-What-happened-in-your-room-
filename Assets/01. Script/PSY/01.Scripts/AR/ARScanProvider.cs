@@ -12,7 +12,6 @@ namespace ParkSeyang
         [Header("지형 스캔 설정")]
         [SerializeField] private ARPlaneManager planeManager;
         [SerializeField] private ARSession arSession;
-        [SerializeField] private Material occlusionMaterial; // [추가] 오클루전용 투명 재질
 
         [Header("시각적 보정")]
         [Tooltip("평면 프리팹이 바닥과 밀착되어 보이도록 아래로 내리는 오프셋 값입니다.")]
@@ -96,39 +95,18 @@ namespace ParkSeyang
                 return;
             }
 
-            // [수정] 모든 수평 및 수직 평면을 감지하도록 설정합니다.
-            planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
-        }
+            bool isHorizontalComplete = currentHorizontalArea >= targetHorizontalArea;
 
-        /// <summary>
-        /// [게임 시작용] 모든 감지된 평면에 오클루전 재질을 적용하여 '보이지 않는 벽'으로 만듭니다.
-        /// </summary>
-        public void SetOcclusionMode(bool enable)
-        {
-            if (planeManager == null || occlusionMaterial == null) return;
-
-            foreach (var plane in planeManager.trackables)
+            if (isHorizontalComplete == true)
             {
-                if (plane == null) continue;
-
-                var meshRenderers = plane.GetComponentsInChildren<MeshRenderer>();
-                foreach (var renderer in meshRenderers)
-                {
-                    if (enable == true)
-                    {
-                        renderer.sharedMaterial = occlusionMaterial;
-                        renderer.enabled = true; // 투명하지만 Depth는 써야 하므로 켭니다.
-                    }
-                    else
-                    {
-                        // 비활성화 시 로직 (필요 시 기본 재질로 복구하는 로직 추가 가능)
-                        renderer.enabled = false;
-                    }
-                }
+                // 목표 달성 시 스캔 중단
+                SetScanActive(false);
             }
-            
-            // 오클루전 모드에서는 더 이상의 평면 업데이트가 필요 없으므로 매니저를 끕니다.
-            if (enable == true) planeManager.enabled = false;
+            else
+            {
+                // 미달성 시 수평 평면만 감지
+                planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal;
+            }
         }
 
         public void SetScanActive(bool isActive)

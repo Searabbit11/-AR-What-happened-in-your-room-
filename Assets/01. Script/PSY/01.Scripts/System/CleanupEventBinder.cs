@@ -109,6 +109,23 @@ namespace ParkSeyang
             
             beamInstances.Add(agent, beam);
 
+            // [디테일 수정] Hit 이펙트 비주얼은 줄이고, 물리 판정(HitBox) 범위는 유지합니다.
+            Transform hitEffect = beam.transform.Find("Hit");
+            if (hitEffect != null)
+            {
+                // 1. 비주얼을 담당하는 Hit 부모 객체를 빔 대비 40% 크기로 축소
+                const float hitVisualScale = 0.4f; 
+                hitEffect.localScale = new Vector3(hitVisualScale, hitVisualScale, hitVisualScale);
+
+                // 2. 자식인 HitBox를 찾아 역으로 스케일을 키워 물리 판정 범위는 1.0(빔 기준)으로 보존
+                Transform hitBoxTransform = hitEffect.Find("HitBox");
+                if (hitBoxTransform != null)
+                {
+                    float inverseScale = 1.0f / hitVisualScale;
+                    hitBoxTransform.localScale = new Vector3(inverseScale, inverseScale, inverseScale);
+                }
+            }
+
             // [핵심 추가] 빔 프리팹에 붙은 CleanupHitBox 초기화
             if (beam.TryGetComponent<CleanupHitBox>(out var hitBox))
             {

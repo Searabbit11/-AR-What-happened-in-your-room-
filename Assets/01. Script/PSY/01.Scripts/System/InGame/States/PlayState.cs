@@ -12,12 +12,6 @@ namespace ParkSeyang
         {
             context.SetControlLock(false);
             
-            // [추가] 게임 시작 시 모든 AR 평면을 오클루전 모드로 전환합니다.
-            if (context.ScanProvider != null)
-            {
-                context.ScanProvider.SetOcclusionMode(true);
-            }
-
             // [정보 허브 연동] 게임 상태 초기화 (2분 30초, 물 100%)
             if (GameStatusController.IsInitialized == true)
             {
