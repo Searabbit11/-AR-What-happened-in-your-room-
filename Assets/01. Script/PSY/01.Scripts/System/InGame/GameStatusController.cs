@@ -19,7 +19,7 @@ namespace ParkSeyang
         #region 실시간 데이터 (Model)
         private float waterGauge = 100f;
         private int currentScore = 0;
-        private float gameTimer = 10.0f; // 150초
+        private float gameTimer = 150.0f; // 150초
         private float scanProgress = 0f;
         
         public float WaterGauge => waterGauge;

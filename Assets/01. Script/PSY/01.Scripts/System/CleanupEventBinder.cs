@@ -96,10 +96,11 @@ namespace ParkSeyang
             beam.transform.localPosition = Vector3.zero;
             beam.transform.localRotation = Quaternion.identity;
             
-            // [핵심!] 부모(물총)의 스케일이 0.05처럼 작을 경우를 대비해 스케일 영향을 상쇄합니다.
-            // 부모가 작아도 물줄기 모델은 월드 기준 1:1 비율을 유지하게 되어 사거리가 정확히 표현됩니다.
+            // [핵심!] 부모(물총)의 스케일 영향을 상쇄하고, 모바일 AR 최적화를 위해 0.5배 크기로 설정합니다.
+            // 부모가 작아도 물줄기 모델은 월드 기준 0.5:0.5:0.5 비율을 유지하게 됩니다.
             Vector3 parentScale = muzzle.lossyScale;
-            beam.transform.localScale = new Vector3(1f / parentScale.x, 1f / parentScale.y, 1f / parentScale.z);
+            const float targetBeamScale = 0.5f;
+            beam.transform.localScale = new Vector3(targetBeamScale / parentScale.x, targetBeamScale / parentScale.y, targetBeamScale / parentScale.z);
             
             // [개선] Source를 muzzle(Transform)로 명확히 전달하고, 타겟도 명확히 전달합니다.
             // PixPlays 시스템의 속도(9999f)를 활용해 즉시 발사되도록 설정합니다.
