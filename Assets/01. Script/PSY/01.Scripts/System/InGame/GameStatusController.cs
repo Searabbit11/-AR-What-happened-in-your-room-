@@ -19,11 +19,13 @@ namespace ParkSeyang
         #region 실시간 데이터 (Model)
         private float waterGauge = 100f;
         private int currentScore = 0;
-        private float gameTimer = 150f;
+        private float gameTimer = 150.0f; // 150초
+        private float scanProgress = 0f;
         
         public float WaterGauge => waterGauge;
         public int CurrentScore => currentScore;
         public float GameTimer => gameTimer;
+        public float ScanProgress => scanProgress;
 
         // [추가] 로비에서 선택한 난이도를 전역적으로 관리합니다.
         public DifficultyLevel SelectedDifficulty { get; set; } = DifficultyLevel.Easy;
@@ -33,10 +35,20 @@ namespace ParkSeyang
         public Action<float> OnWaterChanged;
         public Action<int> OnScoreChanged;
         public Action<float> OnTimerChanged;
+        public Action<float> OnScanProgressChanged;
         #endregion
 
         #region 데이터 제어 메서드 (Controller Actions)
         
+        /// <summary>
+        /// 스캔 진행률을 업데이트하고 변경 사항을 알립니다 (0~100).
+        /// </summary>
+        public void UpdateScanProgress(float value)
+        {
+            scanProgress = Mathf.Clamp(value, 0f, 100f);
+            OnScanProgressChanged?.Invoke(scanProgress);
+        }
+
         /// <summary>
         /// 물 잔량을 업데이트하고 변경 사항을 알립니다.
         /// </summary>
@@ -65,17 +77,21 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// 새로운 게임 시작 시 모든 데이터를 초기화합니다.
+        /// 새로운 게임 시작 시 또는 로비 복귀 시 모든 데이터를 초기화합니다.
         /// </summary>
-        public void ResetStatus(float initialTime, float initialWater)
+        public void ResetStatus(float initialTime = 150f, float initialWater = 100f)
         {
             currentScore = 0;
             gameTimer = initialTime;
             waterGauge = initialWater;
+            scanProgress = 0f;
             
             OnScoreChanged?.Invoke(currentScore);
             OnTimerChanged?.Invoke(gameTimer);
             OnWaterChanged?.Invoke(waterGauge);
+            OnScanProgressChanged?.Invoke(scanProgress);
+            
+            Debug.Log("[GameStatusController] Game data has been fully reset.");
         }
         #endregion
     }

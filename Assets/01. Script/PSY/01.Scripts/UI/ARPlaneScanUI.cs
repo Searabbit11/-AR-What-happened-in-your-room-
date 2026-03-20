@@ -42,6 +42,9 @@ namespace ParkSeyang
 
             if (scanProvider != null)
             {
+                // [UI 리셋] 내부 플래그만 초기화 (실제 AR 데이터 리셋은 InitializeState에서 전담)
+                isScanFinished = false;
+                
                 scanProvider.OnScanProgressUpdated += UpdateScanDisplay;
                 scanProvider.SetScanActive(true);
             }

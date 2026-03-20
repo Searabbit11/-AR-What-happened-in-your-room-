@@ -199,5 +199,18 @@ namespace ParkSeyang
                 InGameSystem.Instance.IsRefilling = false;
             }
         }
+
+        /// <summary>
+        /// [재시작용] 물총의 모든 상태를 초기값으로 리셋합니다.
+        /// </summary>
+        public void ResetWaterGun()
+        {
+            DisableDetection();
+            currentWaterAmount = maxWaterAmount;
+            isSpraying = false;
+            SyncWaterToHub();
+            
+            Debug.Log("[WaterGun] State and Water Amount has been reset.");
+        }
     }
 }

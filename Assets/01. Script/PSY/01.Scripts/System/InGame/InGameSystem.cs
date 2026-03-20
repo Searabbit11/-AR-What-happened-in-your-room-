@@ -15,7 +15,7 @@ namespace ParkSeyang
         #region 상수 및 설정 데이터 (Constants & Settings)
         public const float MAX_SCAN_GAUGE = 100.0f;
         public const float DEFAULT_COUNTDOWN_DURATION = 5.0f;
-        public const float DEFAULT_GAME_DURATION = 150.0f; 
+        public const float DEFAULT_GAME_DURATION = 150.0f; // 150초 
         public const float MAX_WATER_CAPACITY = 100.0f;
         #endregion
 
@@ -67,6 +67,8 @@ namespace ParkSeyang
         #region 상태 머신 필드 (State Machine Fields)
         private Dictionary<Type, InGameStateBase> stateDictionary;
         private InGameStateBase currentState;
+
+        public InGameStateBase CurrentState => currentState;
         #endregion
 
         #region 유니티 생명주기 (Unity Lifecycle)
@@ -137,6 +139,22 @@ namespace ParkSeyang
 
         #region 공개 유틸리티 메서드 (Public Utilities)
         public void SetControlLock(bool isLocked) => IsControlLocked = isLocked;
+
+        /// <summary>
+        /// [재시작용] 플레이어의 모든 물리적, 논리적 상태를 초기화합니다.
+        /// </summary>
+        public void ResetPlayerState()
+        {
+            IsRefilling = false;
+            IsNearWaterTank = false;
+
+            if (playerWaterGun != null)
+            {
+                playerWaterGun.ResetWaterGun();
+            }
+            
+            Debug.Log("[InGameSystem] Player logic states have been reset.");
+        }
         #endregion
     }
 }

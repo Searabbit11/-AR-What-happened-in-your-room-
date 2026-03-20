@@ -46,17 +46,27 @@ namespace ParkSeyang
         /// <summary>
         /// 로비로 돌아가기 버튼 클릭 시 호출
         /// </summary>
-        private void OnMenuClick()
+        private async void OnMenuClick()
         {
+            // 중복 클릭 방지
+            if (menuButton != null) menuButton.interactable = false;
+
+            // 1. [데이터 저장] ResultState의 저장 로직 호출
+            if (InGameSystem.Instance != null && InGameSystem.Instance.CurrentState is ResultState resultState)
+            {
+                // UI 피드백 (필요 시 "저장 중..." 텍스트 표시 가능)
+                if (finalScoreText != null) finalScoreText.text = "Saving Data...";
+                
+                await resultState.SaveResultAsync();
+            }
+
             if (GameSceneManager.Instance != null)
             {
-                // 1. 현재 UI 비활성화
+                // 2. 현재 UI 비활성화
                 UIManager.Instance.SetUIActive(UIType.Result, false);
                 
-                // 2. 로비 씬으로 이동 (GameSceneManager 내 ToLobby 또는 유사 메서드 활용)
+                // 3. 로비 씬으로 이동
                 GameSceneManager.Instance.ToLobby();
-                
-                // 3. 로비 UI 활성화는 로비 씬 로드 시 UIManager나 LobbyUI에서 자동 처리됨
             }
         }
 
@@ -68,19 +78,17 @@ namespace ParkSeyang
             // 1. 현재 결과 UI 끄기
             UIManager.Instance.SetUIActive(UIType.Result, false);
 
-            // 2. 데이터 초기화 (150초, 물 100%)
-            if (GameStatusController.Instance != null)
-            {
-                GameStatusController.Instance.ResetStatus(InGameSystem.DEFAULT_GAME_DURATION, InGameSystem.MAX_WATER_CAPACITY);
-            }
-
-            // 3. 인게임 시스템을 카운트다운 상태로 되돌림
+            // 2. 인게임 시스템을 초기화(스캔) 상태로 되돌림
+            // InitializeState에서 데이터 리셋 및 스캔 활성화를 처리합니다.
             if (InGameSystem.Instance != null)
             {
-                InGameSystem.Instance.ChangeState<CountdownState>();
+                InGameSystem.Instance.ChangeState<InitializeState>();
             }
+
+            // 3. 스캔 UI 다시 활성화
+            UIManager.Instance.SetUIActive(UIType.ARPlaneScan, true);
             
-            Debug.Log("[ResultUI] Game Restarted. Transitioning to CountdownState.");
+            Debug.Log("[ResultUI] Game Restarted. Transitioning to InitializeState (Scan Phase).");
         }
     }
 }

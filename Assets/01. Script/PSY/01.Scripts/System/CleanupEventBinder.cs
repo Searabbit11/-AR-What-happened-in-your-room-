@@ -82,6 +82,7 @@ namespace ParkSeyang
 
         private void OnStartSpraying(ICleanAgent agent, Transform muzzle, Transform target)
         {
+            // [보안] 에이전트가 null이면 로직을 수행하지 않습니다.
             if (agent == null || muzzle == null || target == null) return;
             if (effectData == null || effectData.waterBeamPrefab == null) return;
 
@@ -95,10 +96,11 @@ namespace ParkSeyang
             beam.transform.localPosition = Vector3.zero;
             beam.transform.localRotation = Quaternion.identity;
             
-            // [핵심!] 부모(물총)의 스케일이 0.05처럼 작을 경우를 대비해 스케일 영향을 상쇄합니다.
-            // 부모가 작아도 물줄기 모델은 월드 기준 1:1 비율을 유지하게 되어 사거리가 정확히 표현됩니다.
+            // [핵심!] 부모(물총)의 스케일 영향을 상쇄하고, 모바일 AR 최적화를 위해 0.5배 크기로 설정합니다.
+            // 부모가 작아도 물줄기 모델은 월드 기준 0.5:0.5:0.5 비율을 유지하게 됩니다.
             Vector3 parentScale = muzzle.lossyScale;
-            beam.transform.localScale = new Vector3(1f / parentScale.x, 1f / parentScale.y, 1f / parentScale.z);
+            const float targetBeamScale = 0.5f;
+            beam.transform.localScale = new Vector3(targetBeamScale / parentScale.x, targetBeamScale / parentScale.y, targetBeamScale / parentScale.z);
             
             // [개선] Source를 muzzle(Transform)로 명확히 전달하고, 타겟도 명확히 전달합니다.
             // PixPlays 시스템의 속도(9999f)를 활용해 즉시 발사되도록 설정합니다.
@@ -106,6 +108,36 @@ namespace ParkSeyang
             beam.Play(data);
             
             beamInstances.Add(agent, beam);
+
+            // [추가] ZeroDarkMos님이 요청하신 'BeamBody/BeamBody'만 별도로 정밀 조절합니다.
+            // 아래의 innerThickness와 innerLength에 원하는 "월드 실제 크기"를 입력하시면 됩니다.
+            Transform innerBeamBody = beam.transform.Find("BeamBody/BeamBody");
+            if (innerBeamBody != null)
+            {
+                const float innerThickness = 0.1f; // [수정 가능] 월드에서의 실제 두께
+                const float innerLength = 0.3f;    // [수정 가능] 월드에서의 실제 길이
+
+                // 루트 빔이 0.5배(targetBeamScale)이므로, 입력한 값이 그대로 나오도록 보정하여 대입합니다.
+                float compensation = 1.0f / targetBeamScale; 
+                innerBeamBody.localScale = new Vector3(innerThickness * compensation, innerThickness * compensation, innerLength * compensation);
+            }
+
+            // [디테일 수정] Hit 이펙트 비주얼은 줄이고, 물리 판정(HitBox) 범위는 유지합니다.
+            Transform hitEffect = beam.transform.Find("Hit");
+            if (hitEffect != null)
+            {
+                // 1. 비주얼을 담당하는 Hit 부모 객체를 빔 대비 40% 크기로 축소
+                const float hitVisualScale = 0.4f; 
+                hitEffect.localScale = new Vector3(hitVisualScale, hitVisualScale, hitVisualScale);
+
+                // 2. 자식인 HitBox를 찾아 역으로 스케일을 키워 물리 판정 범위는 1.0(빔 기준)으로 보존
+                Transform hitBoxTransform = hitEffect.Find("HitBox");
+                if (hitBoxTransform != null)
+                {
+                    float inverseScale = 1.0f / hitVisualScale;
+                    hitBoxTransform.localScale = new Vector3(inverseScale, inverseScale, inverseScale);
+                }
+            }
 
             // [핵심 추가] 빔 프리팹에 붙은 CleanupHitBox 초기화
             if (beam.TryGetComponent<CleanupHitBox>(out var hitBox))
@@ -129,6 +161,9 @@ namespace ParkSeyang
 
         private void OnStopSpraying(ICleanAgent agent)
         {
+            // [보안] 에이전트가 null이면 딕셔너리 조회를 시도하지 않습니다.
+            if (agent == null) return;
+
             if (beamInstances.TryGetValue(agent, out BeamVfx beam))
             {
                 beam.Stop();

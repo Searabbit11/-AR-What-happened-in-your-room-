@@ -11,10 +11,11 @@ namespace ParkSeyang
     {
         [Header("지형 스캔 설정")]
         [SerializeField] private ARPlaneManager planeManager;
+        [SerializeField] private ARSession arSession;
 
         [Header("시각적 보정")]
         [Tooltip("평면 프리팹이 바닥과 밀착되어 보이도록 아래로 내리는 오프셋 값입니다.")]
-        [SerializeField] private float planeVisualOffset = -0.02f;
+        [SerializeField] private float planeVisualOffset = -0.01f;
 
         [Header("스캔 목표 영역 (평방 미터)")]
         [SerializeField] private float targetHorizontalArea = 3.0f;
@@ -33,6 +34,11 @@ namespace ParkSeyang
             if (planeManager == null)
             {
                 Debug.LogError("[ARScanProvider] ARPlaneManager가 할당되지 않았습니다. 인스펙터에서 XR Origin의 PlaneManager를 연결해주세요.");
+            }
+
+            if (arSession == null)
+            {
+                arSession = UnityEngine.Object.FindAnyObjectByType<ARSession>();
             }
         }
 
@@ -55,9 +61,9 @@ namespace ParkSeyang
 
         private void HandleTrackablesChanged(ARTrackablesChangedEventArgs<ARPlane> args)
         {
-            // [추가] 새로 감지되거나 업데이트된 평면들에 시각적 오프셋 적용 (잠시 주석 처리)
-            // foreach (var plane in args.added) ApplyVisualOffset(plane);
-            // foreach (var plane in args.updated) ApplyVisualOffset(plane);
+            // [추가] 새로 감지되거나 업데이트된 평면들에 시각적 오프셋 적용
+            foreach (var plane in args.added) ApplyVisualOffset(plane);
+            foreach (var plane in args.updated) ApplyVisualOffset(plane);
 
             // 면적 계산 업데이트
             UpdateTotalAreaAABB();
@@ -77,8 +83,8 @@ namespace ParkSeyang
             // ARPlane의 자식들(MeshRenderer 등 비주얼 요소)을 모두 찾아 오프셋 적용
             foreach (Transform child in plane.transform)
             {
-                // 로컬 좌표계에서 Y축(노멀 방향) 아래로 이동 (잠시 주석 처리)
-                // child.localPosition = new Vector3(0, planeVisualOffset, 0);
+                // 로컬 좌표계에서 Y축(노멀 방향) 아래로 이동
+                child.localPosition = new Vector3(0, planeVisualOffset, 0);
             }
         }
 
@@ -111,14 +117,51 @@ namespace ParkSeyang
                 return;
             }
 
+            // [보완] 스캔 활성화 시 매니저 자체를 확실히 켭니다.
+            planeManager.enabled = isActive;
+
             if (isActive == true)
             {
                 // 스캔을 다시 시작할 때는 감지 모드를 초기화합니다.
                 UpdateDetectionMode();
             }
+        }
 
-            // 새로운 평면을 찾거나 기존 평면을 업데이트하는 매니저만 켜고 끕니다.
-            planeManager.enabled = isActive;
+        /// <summary>
+        /// [재시작용] 감지된 모든 평면을 제거하고 AR 세션을 리셋합니다.
+        /// </summary>
+        public void ClearAllPlanes()
+        {
+            // 1. AR 세션 전체 리셋 (가장 확실하고 안전한 방식)
+            if (arSession != null)
+            {
+                arSession.Reset();
+                Debug.Log("[ARScanProvider] ARSession has been reset.");
+            }
+
+            // 2. 현재 트래킹 중인 평면들 비활성화 (시각적 즉시 제거)
+            if (planeManager != null)
+            {
+                foreach (var plane in planeManager.trackables)
+                {
+                    if (plane != null && plane.gameObject != null)
+                    {
+                        plane.gameObject.SetActive(false);
+                    }
+                }
+            }
+
+            // 3. 데이터 초기화
+            ResetScanData();
+        }
+
+        /// <summary>
+        /// 스캔 면적 데이터를 0으로 초기화하고 이벤트를 발송합니다.
+        /// </summary>
+        public void ResetScanData()
+        {
+            currentHorizontalArea = 0.0f;
+            NotifyProgress();
         }
 
         private void UpdateTotalAreaAABB()
@@ -242,6 +285,33 @@ namespace ParkSeyang
         public bool IsScanRequirementMet()
         {
             return currentHorizontalArea >= targetHorizontalArea;
+        }
+
+        /// <summary>
+        /// 현재 감지된 모든 수평 평면들 중 가장 낮은 Y값을 바닥 높이로 간주하여 반환합니다.
+        /// </summary>
+        public float GetScannedFloorHeight()
+        {
+            if (planeManager == null || planeManager.trackables.count == 0) return 0f;
+
+            float minHeight = float.MaxValue;
+            bool foundPlane = false;
+
+            foreach (var plane in planeManager.trackables)
+            {
+                if (plane != null && plane.trackingState != TrackingState.None && plane.alignment == PlaneAlignment.HorizontalUp)
+                {
+                    // 평면의 중심점 Y좌표 확인
+                    float planeHeight = plane.center.y;
+                    if (planeHeight < minHeight)
+                    {
+                        minHeight = planeHeight;
+                        foundPlane = true;
+                    }
+                }
+            }
+
+            return foundPlane ? minHeight : 0f;
         }
 
         private bool IsHorizontal(ARPlane targetPlane) => targetPlane.alignment == PlaneAlignment.HorizontalUp || targetPlane.alignment == PlaneAlignment.HorizontalDown;

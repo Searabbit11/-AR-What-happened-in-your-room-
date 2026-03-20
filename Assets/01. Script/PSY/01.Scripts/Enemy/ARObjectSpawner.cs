@@ -29,7 +29,7 @@ namespace ParkSeyang
         [SerializeField] private List<DifficultySpawnSettings> difficultySettings = new List<DifficultySpawnSettings>();
         
         [Header("공통 설정")]
-        [SerializeField] private float spawnHeightOffset = 0.05f;
+        [SerializeField] private float spawnHeightOffset = 0.001f;
         [SerializeField] private LayerMask waterTankLayer; // [추가] 물탱크 레이어
 
         private Dictionary<DifficultyLevel, DifficultySpawnSettings> settingsCache = new Dictionary<DifficultyLevel, DifficultySpawnSettings>();
@@ -46,6 +46,16 @@ namespace ParkSeyang
             if (scanProvider == null) Debug.LogError("[ARObjectSpawner] scanProvider가 할당되지 않았습니다.");
             if (planeManager == null) Debug.LogError("[ARObjectSpawner] planeManager가 할당되지 않았습니다.");
             if (anchorManager == null) Debug.LogError("[ARObjectSpawner] anchorManager가 할당되지 않았습니다.");
+        }
+
+        private void OnDisable()
+        {
+            // [핵심] 파괴되거나 비활성화될 때 코루틴을 반드시 중지하여 MissingReference를 방지합니다.
+            if (spawnCoroutine != null)
+            {
+                StopCoroutine(spawnCoroutine);
+                spawnCoroutine = null;
+            }
         }
 
         private void InitializeSettingsCache()
@@ -185,8 +195,8 @@ namespace ParkSeyang
             List<ARPlane> planes = new List<ARPlane>();
             foreach (var plane in planeManager.trackables)
             {
-                // [수정] 오직 수평(바닥) 평면만 포함합니다.
-                if (plane.alignment == PlaneAlignment.HorizontalUp)
+                // [보강] 트래킹 상태가 유효한 수평(바닥) 평면만 포함합니다.
+                if (plane != null && plane.trackingState != TrackingState.None && plane.alignment == PlaneAlignment.HorizontalUp)
                 {
                     planes.Add(plane);
                 }
@@ -196,6 +206,9 @@ namespace ParkSeyang
 
         private Vector3 GetRandomPositionOnPlane(ARPlane plane)
         {
+            // [개선] 스캔된 통합 바닥 높이를 가져옵니다.
+            float floorHeight = (scanProvider != null) ? scanProvider.GetScannedFloorHeight() : plane.center.y;
+
             // 평면의 중심에서 랜덤한 오프셋 계산 (단순화된 바운더리 체크)
             float randomX = Random.Range(-plane.extents.x * 0.8f, plane.extents.x * 0.8f);
             float randomY = Random.Range(-plane.extents.y * 0.8f, plane.extents.y * 0.8f);
@@ -204,8 +217,8 @@ namespace ParkSeyang
             Vector3 localPos = new Vector3(randomX, 0, randomY);
             Vector3 worldPos = plane.transform.TransformPoint(localPos);
             
-            // [개선] 평면의 노멀(transform.up) 방향으로 살짝 띄움 (허공 방지 및 Z-Fighting 방지)
-            worldPos += plane.transform.up * spawnHeightOffset;
+            // [디테일 수정] Y좌표를 계산된 바닥 높이로 고정하고, 오프셋만큼만 띄웁니다.
+            worldPos.y = floorHeight + spawnHeightOffset;
 
             return worldPos;
         }
@@ -233,9 +246,13 @@ namespace ParkSeyang
 
         public void ClearAllSpawnedObjects()
         {
-            foreach (var obj in spawnedObjects)
+            // [최적화] 리스트를 역순으로 순회하며 안전하게 제거합니다.
+            for (int i = spawnedObjects.Count - 1; i >= 0; i--)
             {
-                if (obj != null) Destroy(obj);
+                if (spawnedObjects[i] != null)
+                {
+                    Destroy(spawnedObjects[i]);
+                }
             }
             spawnedObjects.Clear();
         }
