@@ -13,17 +13,14 @@ namespace ParkSeyang
         {
             context.SetControlLock(true);
             
-            // 1. 데이터 저장 및 정산 시작
-            SaveResultAsync().Forget();
-
-            // 2. 게임 종료 시 HUD 비활성화 및 결과 UI 표시
+            // 1. [수정] 즉시 저장 대신 결과 UI만 표시합니다.
             if (UIManager.IsInitialized == true)
             {
                 UIManager.Instance.SetUIActive(UIType.HUD, false);
                 UIManager.Instance.SetUIActive(UIType.Result, true);
             }
 
-            // 3. 로그 출력
+            // 2. 로그 출력
             if (GameStatusController.IsInitialized == true)
             {
                 Debug.Log($"<color=cyan>[Result]</color> Game Over. Final Score: {GameStatusController.Instance.CurrentScore}");
@@ -32,27 +29,31 @@ namespace ParkSeyang
 
         /// <summary>
         /// 이번 판의 결과를 유저 데이터(최고 기록)에 저장하고 랭킹을 갱신합니다.
+        /// 로비 버튼 클릭 시 ResultUI를 통해 호출될 예정입니다.
         /// </summary>
-        private async UniTaskVoid SaveResultAsync()
+        public async UniTask SaveResultAsync()
         {
             if (GameStatusController.IsInitialized == false) return;
             int finalScore = GameStatusController.Instance.CurrentScore;
 
-            // 1. [최고 점수 갱신 및 개인 데이터 저장]
-            if (UserDataManager.IsInitialized == true && UserDataManager.Instance.IsDataLoaded == true)
+            try
             {
-                // TryUpdateBestScore 내부에서 기존 기록과 비교 후, 갱신 시 자동 저장(SaveUserDataAsync)을 수행합니다.
-                await UserDataManager.Instance.TryUpdateBestScore(finalScore);
-            }
+                // 1. [최고 점수 갱신 및 데이터 저장] 고도화된 매니저 사용
+                await FirebaseFirestoreManager.Instance.UpdateBestScore(finalScore);
 
-            // 2. [랭킹 시스템 동기화] (팀원 시스템 브릿지 - 추후 통합 예정)
-            if (JSH.ScoreUIController.Instance != null)
+                // 2. [랭킹 시스템 동기화] (JSH 팀원 브릿지 유지)
+                if (JSH.ScoreUIController.Instance != null)
+                {
+                    await JSH.ScoreUIController.Instance.UpdateScoreAndBoardAsync(finalScore);
+                    Debug.Log($"[ResultState] Ranking sync request sent: {finalScore}");
+                }
+
+                Debug.Log("[ResultState] Data sync process finished.");
+            }
+            catch (System.Exception e)
             {
-                await JSH.ScoreUIController.Instance.UpdateScoreAndBoardAsync(finalScore);
-                Debug.Log($"[ResultState] Ranking sync request sent: {finalScore}");
+                Debug.LogError($"[ResultState] 데이터 저장 중 오류 발생: {e.Message}");
             }
-
-            Debug.Log("[ResultState] Data sync process finished.");
         }
 
         public override void UpdateState() { }

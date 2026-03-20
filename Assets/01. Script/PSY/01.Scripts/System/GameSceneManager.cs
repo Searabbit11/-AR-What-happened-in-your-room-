@@ -48,38 +48,70 @@ namespace ParkSeyang
 
         private IEnumerator RoutineLoadScene(string sceneName)
         {
+            if (IsLevelLoading == true) yield break;
+            
             IsLevelLoading = true;
+            Debug.Log($"[GameSceneManager] Starting to load scene: {sceneName}");
 
-            // [핵심] 로드 시작 시 UI 상태 정리 (UIManager 연동)
+            // 1. 로드 시작 시 UI 상태 정리 (UIManager 연동)
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetAllInGameUIActive(false);
             }
 
-            // 비동기 씬 로드 시작
-            AsyncOperation asyncOp = SceneManager.LoadSceneAsync(sceneName);
-
-            // 로드가 완료될 때까지 대기
-            while (asyncOp.isDone == false)
+            // 2. 비동기 씬 로드 시작
+            AsyncOperation asyncOp = null;
+            try
             {
-                yield return null;
+                asyncOp = SceneManager.LoadSceneAsync(sceneName);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[GameSceneManager] Scene load exception: {e.Message}");
+            }
+
+            if (asyncOp != null)
+            {
+                // 로드가 완료될 때까지 대기
+                while (asyncOp.isDone == false)
+                {
+                    yield return null;
+                }
+            }
+            else
+            {
+                Debug.LogError($"[GameSceneManager] Failed to start loading scene: {sceneName}. Is it in Build Settings?");
             }
 
             IsLevelLoading = false;
 
-            // 로드 완료 후 UI 상태 복구
+            // 3. 로드 완료 후 UI 상태 복구
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetAllInGameUIActive(true);
             }
 
-            Debug.Log($"[GameSceneManager] Successfully loaded scene: {sceneName}");
+            Debug.Log($"[GameSceneManager] Successfully finished loading sequence: {sceneName}");
         }
 
         // 편의를 위한 래퍼 메서드들
         public void ToLogin() => LoadScene(SceneType.Login);
         public void ToLoading() => LoadScene(SceneType.Loading);
-        public void ToLobby() => LoadScene(SceneType.Lobby);
+        
+        /// <summary>
+        /// 로비 씬으로 이동하면서 모든 인게임 데이터를 초기화합니다.
+        /// </summary>
+        public void ToLobby()
+        {
+            // [추가] 로비로 돌아갈 때 모든 게임 진행 데이터(스캔, 점수 등)를 깨끗하게 비웁니다.
+            if (GameStatusController.IsInitialized == true)
+            {
+                GameStatusController.Instance.ResetStatus();
+            }
+
+            LoadScene(SceneType.Lobby);
+        }
+
         public void ToGame() => LoadScene(SceneType.Game);
     }
 }

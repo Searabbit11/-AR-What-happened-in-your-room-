@@ -16,5 +16,6 @@ namespace ParkSeyang
         Result,         // 게임 결과 화면 (최종 점수)
         Loading,        // 씬 전환 로딩 화면
         WarningPopup,   // 경고/알림 팝업
+        Ranking,        // 리더보드/랭킹 화면
     }
 }
