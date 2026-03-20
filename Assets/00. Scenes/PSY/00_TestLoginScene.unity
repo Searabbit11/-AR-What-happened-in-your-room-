@@ -570,6 +570,7 @@ GameObject:
 --- !u!114 &193548219
 MonoBehaviour:
   m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 193548218}
@@ -1763,13 +1764,17 @@ PrefabInstance:
       propertyPath: backgroundImage
       value: 
       objectReference: {fileID: 214321952}
+    - target: {fileID: 4523848227079377021, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6460054288174250314, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
       propertyPath: m_Name
       value: 'LoginUI '
       objectReference: {fileID: 0}
     - target: {fileID: 6460054288174250314, guid: 15fe797ea5e2db44ea1bf8883a82f92a, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2519,6 +2524,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7263393778680088550, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bf55065657e96fa47a7f9df597e933eb, type: 3}
     - target: {fileID: 8453700343803987717, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
       propertyPath: m_IsActive
       value: 0
