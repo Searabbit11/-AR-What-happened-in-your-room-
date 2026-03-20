@@ -109,19 +109,6 @@ namespace ParkSeyang
             
             beamInstances.Add(agent, beam);
 
-            // [추가] ZeroDarkMos님이 요청하신 'BeamBody/BeamBody'만 별도로 정밀 조절합니다.
-            // 아래의 innerThickness와 innerLength에 원하는 "월드 실제 크기"를 입력하시면 됩니다.
-            Transform innerBeamBody = beam.transform.Find("BeamBody/BeamBody");
-            if (innerBeamBody != null)
-            {
-                const float innerThickness = 0.1f; // [수정 가능] 월드에서의 실제 두께
-                const float innerLength = 0.3f;    // [수정 가능] 월드에서의 실제 길이
-
-                // 루트 빔이 0.5배(targetBeamScale)이므로, 입력한 값이 그대로 나오도록 보정하여 대입합니다.
-                float compensation = 1.0f / targetBeamScale; 
-                innerBeamBody.localScale = new Vector3(innerThickness * compensation, innerThickness * compensation, innerLength * compensation);
-            }
-
             // [디테일 수정] Hit 이펙트 비주얼은 줄이고, 물리 판정(HitBox) 범위는 유지합니다.
             Transform hitEffect = beam.transform.Find("Hit");
             if (hitEffect != null)
