@@ -39,17 +39,17 @@ namespace ParkSeyang
 
         private void OnEnable()
         {
-            if (UserDataManager.Instance != null)
+            if (FirebaseFirestoreManager.Instance != null)
             {
-                UserDataManager.Instance.OnUserDataChanged += Refresh;
+                FirebaseFirestoreManager.Instance.OnDataUpdated += Refresh;
             }
         }
 
         private void OnDisable()
         {
-            if (UserDataManager.Instance != null)
+            if (FirebaseFirestoreManager.Instance != null)
             {
-                UserDataManager.Instance.OnUserDataChanged -= Refresh;
+                FirebaseFirestoreManager.Instance.OnDataUpdated -= Refresh;
             }
         }
 
@@ -120,16 +120,14 @@ namespace ParkSeyang
 
         private void OnRankingClick()
         {
-            SetMainButtonsActive(false);
-
-            if (rankingPanel != null)
+            // [수정] 통합 UIManager를 통해 RankingUI를 엽니다.
+            if (UIManager.Instance != null)
             {
-                rankingPanel.SetActive(true);
+                UIManager.Instance.SetUIActive(UIType.Ranking, true);
             }
-
-            RefreshRankingData();
         }
 
+<<<<<<< Updated upstream
         private void OnHelpClick()
         {
             SetMainButtonsActive(false);
@@ -143,13 +141,15 @@ namespace ParkSeyang
         private void RefreshRankingData() => 
             Debug.Log("[LobbyUI] Requesting ranking data refresh from Firestore...");
 
+=======
+>>>>>>> Stashed changes
         private void OnDifficultySelected(int difficultyIndex)
         {
             Debug.Log($"[LobbyUI] Difficulty {difficultyIndex} Selected. Transitioning to Game Scene.");
 
-            // [추가] 선택한 난이도를 전역 시스템에 저장
             if (GameStatusController.Instance != null)
             {
+                // [참고] DifficultyLevel enum 타입 캐스팅 확인 필요
                 GameStatusController.Instance.SelectedDifficulty = (DifficultyLevel)difficultyIndex;
             }
 
@@ -172,6 +172,7 @@ namespace ParkSeyang
         {
             base.Open();
             CloseAllSubPanels();
+            Refresh();
         }
 
         public override void Close()
@@ -184,15 +185,20 @@ namespace ParkSeyang
         {
             if (userIdText != null)
             {
-                // [수정] UserDataManager에서 실제 유저의 ID를 가져와서 출력합니다.
-                if (UserDataManager.Instance != null && UserDataManager.Instance.CurrentUserData != null)
+                // [수정] 고도화된 매니저에서 실제 유저의 이름을 가져와서 출력합니다.
+                var data = FirebaseFirestoreManager.Instance.currentData;
+                if (data != null && string.IsNullOrEmpty(data.userName) == false)
                 {
-                    userIdText.text = UserDataManager.Instance.CurrentUserData.userId;
+                    userIdText.text = data.userName;
                 }
                 else
                 {
+<<<<<<< Updated upstream
                     // 데이터가 없는 경우 기본값 혹은 로딩 중 표시
                     userIdText.text = "익명";
+=======
+                    userIdText.text = "Loading...";
+>>>>>>> Stashed changes
                 }
             }
         }

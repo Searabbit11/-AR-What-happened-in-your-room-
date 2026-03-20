@@ -67,6 +67,8 @@ namespace ParkSeyang
         #region 상태 머신 필드 (State Machine Fields)
         private Dictionary<Type, InGameStateBase> stateDictionary;
         private InGameStateBase currentState;
+
+        public InGameStateBase CurrentState => currentState;
         #endregion
 
         #region 유니티 생명주기 (Unity Lifecycle)
