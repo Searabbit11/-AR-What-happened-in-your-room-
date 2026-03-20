@@ -1,57 +1,48 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Cysharp.Threading.Tasks;
 
 namespace ParkSeyang
 {
     /// <summary>
     /// 로비 화면의 메인 로직, 스테이지 선택, 랭킹 시스템 연동을 관리하는 UI 클래스입니다.
-    /// 패널 활성화 시 기기 해상도에 맞춰 CanvasScaler의 Match 값을 동적으로 제어합니다.
     /// </summary>
-    public class LobbyUI : BaseUI
+    public sealed class LobbyUI : BaseUI
     {
         public override UIType UIType => UIType.Lobby;
+        public override bool IsPopup => false;
 
-        [Header("Main Lobby Buttons")]
+        [Header("Main Menu Elements")]
+        [SerializeField] private GameObject lobbyMainContent;
+        [SerializeField] private TMP_Text userIdText;
         [SerializeField] private Button gameStartButton;
         [SerializeField] private Button rankingButton;
-        [SerializeField] private Button helpButton;
+
+        [Header("Sub Panels")]
+        [SerializeField] private GameObject stageSelectionPanel;
+        [SerializeField] private GameObject rankingPanel;
+
+        [Header("Ranking List (Top 15)")]
+        [Tooltip("랭킹 슬롯들이 들어있는 그리드 그룹입니다.")]
+        [SerializeField] private GridLayoutGroup rankingGrid; 
         
-        [Header("Sub Panels (Objects)")]
-        [SerializeField] private GameObject stageSelectionPanel; // Stage selection 객체
-        [SerializeField] private GameObject rankingPanel;        // Ranking 객체
-        [SerializeField] private GameObject helpPanel;           // Help Tap 객체
+        [Tooltip("인스펙터에서 직접 넣거나, 없으면 rankingGrid 하위에서 자동으로 수집합니다.")]
+        [SerializeField] private List<RankingSlot> rankingSlots = new List<RankingSlot>();
         
-        [Header("Stage Selection Buttons")]
+        [SerializeField] private TMP_Text rankingLoadingText;
+
+        private bool isRankingLoading = false;
+
+        [Header("Difficulty Buttons")]
         [SerializeField] private Button easyButton;
         [SerializeField] private Button normalButton;
         [SerializeField] private Button hardButton;
-        [SerializeField] private Button stageCloseButton;       // 스테이지 창 X 버튼
 
-        [Header("Ranking Buttons")]
-        [SerializeField] private Button rankingCloseButton;     // 랭킹 창 X 버튼
-
-        [Header("Help tap")]
-        [SerializeField] private Button helpCloseButton;        // 도움말 창 X 버튼
-        
-        [Header("User Info (Legacy)")]
-        [SerializeField] private TMP_Text userIdText;
-
-        private void OnEnable()
-        {
-            if (FirebaseFirestoreManager.Instance != null)
-            {
-                FirebaseFirestoreManager.Instance.OnDataUpdated += Refresh;
-            }
-        }
-
-        private void OnDisable()
-        {
-            if (FirebaseFirestoreManager.Instance != null)
-            {
-                FirebaseFirestoreManager.Instance.OnDataUpdated -= Refresh;
-            }
-        }
+        [Header("Close Buttons")]
+        [SerializeField] private Button stageCloseButton;
+        [SerializeField] private Button rankingCloseButton; // X 버튼
 
         protected override void Start()
         {
@@ -62,41 +53,26 @@ namespace ParkSeyang
 
         private void InitButtonEvents()
         {
-            // 메인 로비 버튼 이벤트
-            if (gameStartButton != null)
-                gameStartButton.onClick.AddListener(OnGameStartClick);
+            if (gameStartButton != null) gameStartButton.onClick.AddListener(OnGameStartClick);
+            if (rankingButton != null) rankingButton.onClick.AddListener(OnRankingClick);
 
-            if (rankingButton != null)
-                rankingButton.onClick.AddListener(OnRankingClick);
-
-            if (helpButton != null)
-                helpButton.onClick.AddListener(OnHelpClick);
-            
-            // 난이도 선택 버튼 이벤트
             if (easyButton != null) easyButton.onClick.AddListener(() => OnDifficultySelected(0));
             if (normalButton != null) normalButton.onClick.AddListener(() => OnDifficultySelected(1));
             if (hardButton != null) hardButton.onClick.AddListener(() => OnDifficultySelected(2));
 
-            // 닫기 버튼 이벤트
-            if (stageCloseButton != null)
-                stageCloseButton.onClick.AddListener(CloseAllSubPanels);
-
-            if (rankingCloseButton != null)
-                rankingCloseButton.onClick.AddListener(CloseAllSubPanels);
-            
-            if (helpCloseButton != null)
-                helpCloseButton.onClick.AddListener(CloseAllSubPanels);
+            if (stageCloseButton != null) stageCloseButton.onClick.AddListener(CloseAllSubPanels);
+            if (rankingCloseButton != null) rankingCloseButton.onClick.AddListener(CloseAllSubPanels);
         }
 
-        /// <summary>
-        /// 모든 서브 패널을 끄고 메인 로비 상태로 돌아오며, 캔버스 매치 값을 기본값으로 복구합니다.
-        /// </summary>
         private void CloseAllSubPanels()
         {
             if (stageSelectionPanel != null) stageSelectionPanel.SetActive(false);
             if (rankingPanel != null) rankingPanel.SetActive(false);
-            if (helpPanel != null) helpPanel.SetActive(false);
             
+            // [추가] 패널을 닫을 때 로딩 상태를 확실히 초기화하여 다음 진입을 보장합니다.
+            isRankingLoading = false;
+
+            if (lobbyMainContent != null) lobbyMainContent.SetActive(true);
             SetMainButtonsActive(true);
         }
 
@@ -110,60 +86,101 @@ namespace ParkSeyang
 
         private void OnGameStartClick()
         {
-            SetMainButtonsActive(false);
-
-            if (stageSelectionPanel != null)
-            {
-                stageSelectionPanel.SetActive(true);
-            }
+            if (lobbyMainContent != null) lobbyMainContent.SetActive(false);
+            if (stageSelectionPanel != null) stageSelectionPanel.SetActive(true);
         }
 
-        private void OnRankingClick()
+        private async void OnRankingClick()
         {
-            // [수정] 통합 UIManager를 통해 RankingUI를 엽니다.
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.SetUIActive(UIType.Ranking, true);
-            }
-        }
-        
-        private void OnHelpClick()
-        {
-            SetMainButtonsActive(false);
+            if (isRankingLoading == true) return;
 
-            if (helpPanel != null)
+            if (lobbyMainContent != null) lobbyMainContent.SetActive(false);
+            if (rankingPanel != null) rankingPanel.SetActive(true);
+
+            await RefreshRankingBoard();
+        }
+
+        private async UniTask RefreshRankingBoard()
+        {
+            isRankingLoading = true;
+
+            try
             {
-                helpPanel.SetActive(true);
+                // [지능형 수집] 리스트가 비어있을 때만 그리드 하위에서 자동으로 가져옵니다.
+                if (rankingSlots.Count == 0 && rankingGrid != null)
+                {
+                    rankingSlots.AddRange(rankingGrid.GetComponentsInChildren<RankingSlot>(true));
+                    Debug.Log($"[LobbyUI] {rankingSlots.Count}개의 랭킹 슬롯을 자동 수집했습니다.");
+                }
+
+                // 슬롯 초기화
+                foreach (var slot in rankingSlots) if (slot != null) slot.Clear();
+                
+                if (rankingLoadingText != null) 
+                {
+                    rankingLoadingText.text = "Loading Leaderboard...";
+                    rankingLoadingText.gameObject.SetActive(true);
+                }
+
+                // RankingManager를 통해 Top 15위 데이터 로드
+                var rankings = await RankingManager.Instance.GetTopRankings(15);
+                string myUid = FirebaseFirestoreManager.Instance.currentData?.userUID ?? string.Empty;
+
+                if (rankingLoadingText != null) rankingLoadingText.gameObject.SetActive(false);
+
+                if (rankings == null || rankings.Count == 0)
+                {
+                    if (rankingLoadingText != null)
+                    {
+                        rankingLoadingText.text = "No Rankings Data.";
+                        rankingLoadingText.gameObject.SetActive(true);
+                    }
+                    return;
+                }
+
+                // 데이터 바인딩
+                for (int i = 0; i < rankings.Count; i++)
+                {
+                    if (i >= rankingSlots.Count) break;
+
+                    bool isMe = (rankings[i].userUID == myUid);
+                    rankingSlots[i].SetData(i + 1, rankings[i], isMe);
+                }
+
+                Debug.Log("[LobbyUI] Leaderboard updated successfully.");
+            }
+            finally
+            {
+                isRankingLoading = false;
             }
         }
-        
-        private void RefreshRankingData() => 
-            Debug.Log("[LobbyUI] Requesting ranking data refresh from Firestore...");
-        
+
         private void OnDifficultySelected(int difficultyIndex)
         {
-            Debug.Log($"[LobbyUI] Difficulty {difficultyIndex} Selected. Transitioning to Game Scene.");
-
             if (GameStatusController.Instance != null)
             {
-                // [참고] DifficultyLevel enum 타입 캐스팅 확인 필요
                 GameStatusController.Instance.SelectedDifficulty = (DifficultyLevel)difficultyIndex;
             }
 
             if (GameSceneManager.Instance != null)
             {
-                if (UIManager.Instance != null)
-                {
-                    UIManager.Instance.SetUIActive(UIType.Lobby, false);
-                }
-
                 GameSceneManager.Instance.ToGame();
             }
         }
 
         #endregion
 
-        // --- BaseUI 추상 메서드 구현 ---
+        private void OnEnable()
+        {
+            if (FirebaseFirestoreManager.Instance != null)
+                FirebaseFirestoreManager.Instance.OnDataUpdated += Refresh;
+        }
+
+        private void OnDisable()
+        {
+            if (FirebaseFirestoreManager.Instance != null)
+                FirebaseFirestoreManager.Instance.OnDataUpdated -= Refresh;
+        }
 
         public override void Open()
         {
@@ -182,17 +199,8 @@ namespace ParkSeyang
         {
             if (userIdText != null)
             {
-                // [수정] 고도화된 매니저에서 실제 유저의 이름을 가져와서 출력합니다.
                 var data = FirebaseFirestoreManager.Instance.currentData;
-                if (data != null && string.IsNullOrEmpty(data.userName) == false)
-                {
-                    userIdText.text = data.userName;
-                }
-                else
-                {
-                    // 데이터가 없는 경우 기본값 혹은 로딩 중 표시
-                    userIdText.text = "익명";
-                }
+                userIdText.text = (data != null && string.IsNullOrEmpty(data.userName) == false) ? data.userName : "Loading...";
             }
         }
     }

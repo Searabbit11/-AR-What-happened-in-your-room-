@@ -73,10 +73,7 @@ namespace ParkSeyang
             }
         }
 
-        /// <summary>
-        /// 회원가입 성공 시 호출되어 Firestore에 초기 유저 문서를 생성합니다.
-        /// </summary>
-        public async UniTask CreateInitialProfile(string uid, string id)
+        public async UniTask CreateInitialProfile(string uid, string id, string nickname)
         {
             await EnsureInitialized();
 
@@ -86,13 +83,13 @@ namespace ParkSeyang
                 return;
             }
 
-            // 생성자 내부에서 "게스트1호", 0점, 시간 기록이 자동으로 처리됩니다.
+            // [최적화] 생성자 하나로 모든 초기 데이터 세팅을 완료합니다.
             string emailAddress = $"{id}@2parkshinjo.com";
-            currentData = new UserData(uid, emailAddress);
+            currentData = new UserData(uid, emailAddress, nickname);
             
             try
             {
-                Debug.Log($"[FirebaseFirestoreManager] Creating initial profile for {uid}...");
+                Debug.Log($"[FirebaseFirestoreManager] Creating profile for {nickname} (UID: {uid})...");
                 await db.Collection(COLLECTION_NAME).Document(uid).SetAsync(currentData).AsUniTask();
                 UserDataSystem.Instance.SaveUserData(currentData);
                 Debug.Log($"[FirebaseFirestoreManager] 초기 프로필 생성 완료: {currentData.userName}");

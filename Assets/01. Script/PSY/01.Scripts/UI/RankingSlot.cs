@@ -9,9 +9,9 @@ namespace ParkSeyang
     public sealed class RankingSlot : MonoBehaviour
     {
         [Header("UI Components")]
-        [SerializeField] private TMP_Text rankText;
-        [SerializeField] private TMP_Text userNameText;
-        [SerializeField] private TMP_Text scoreText;
+        [SerializeField] private TMP_Text rankText;      // 순위 표시
+        [SerializeField] private TMP_Text userNameText;  // 닉네임 표시
+        [SerializeField] private TMP_Text scoreText;     // 점수 표시
 
         [Header("Visual Options")]
         [SerializeField] private Color highlightColor = Color.yellow;
@@ -20,9 +20,6 @@ namespace ParkSeyang
         /// <summary>
         /// 슬롯에 랭킹 데이터를 주입합니다.
         /// </summary>
-        /// <param name="rank">현재 순위 (1부터 시작)</param>
-        /// <param name="data">유저 데이터 객체</param>
-        /// <param name="isMe">내 정보인지 여부</param>
         public void SetData(int rank, UserData data, bool isMe)
         {
             if (data == null)
@@ -33,22 +30,16 @@ namespace ParkSeyang
 
             gameObject.SetActive(true);
             
-            // 텍스트 설정
             if (rankText != null) rankText.text = rank.ToString();
             if (userNameText != null) userNameText.text = data.userName;
             if (scoreText != null) scoreText.text = data.bestScore.ToString("N0");
 
-            // 내 정보라면 하이라이트 적용
-            if (userNameText != null) userNameText.color = isMe ? highlightColor : defaultColor;
-            if (scoreText != null) scoreText.color = isMe ? highlightColor : defaultColor;
+            // 내 정보 하이라이트
+            Color targetColor = isMe ? highlightColor : defaultColor;
+            if (userNameText != null) userNameText.color = targetColor;
+            if (scoreText != null) scoreText.color = targetColor;
         }
 
-        /// <summary>
-        /// 슬롯을 초기화(비활성화)합니다.
-        /// </summary>
-        public void Clear()
-        {
-            gameObject.SetActive(false);
-        }
+        public void Clear() => gameObject.SetActive(false);
     }
 }

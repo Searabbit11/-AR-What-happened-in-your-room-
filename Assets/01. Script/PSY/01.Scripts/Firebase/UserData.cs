@@ -25,17 +25,17 @@ namespace ParkSeyang
         /// <summary>
         /// 회원가입 시 호출되는 초기 프로필 생성자입니다.
         /// </summary>
-        public UserData(string uid, string emailAddress)
+        public UserData(string uid, string emailAddress, string nickname)
         {
             userUID = uid;
             email = emailAddress;
-            userName = "게스트1호"; // 테스트용 고정 닉네임
+            userName = nickname; // 사용자가 입력한 실제 닉네임 반영
             bestScore = 0;
             
             // 요청에 따른 시간 기록 (YY:HH:MM:SS)
             lastUpdatedDate = DateTime.Now.ToString("yy:HH:mm:ss");
             
-            // lastUpdated (Timestamp)는 첫 점수 갱신 전까지는 기본값으로 둡니다.
+            // 초기 서버 정합성용 타임스탬프 설정
             lastUpdated = Timestamp.GetCurrentTimestamp();
         }
 
