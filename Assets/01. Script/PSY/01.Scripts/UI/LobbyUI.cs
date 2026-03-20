@@ -15,11 +15,13 @@ namespace ParkSeyang
         [Header("Main Lobby Buttons")]
         [SerializeField] private Button gameStartButton;
         [SerializeField] private Button rankingButton;
-
+        [SerializeField] private Button helpButton;
+        
         [Header("Sub Panels (Objects)")]
         [SerializeField] private GameObject stageSelectionPanel; // Stage selection 객체
         [SerializeField] private GameObject rankingPanel;        // Ranking 객체
-
+        [SerializeField] private GameObject helpPanel;           // Help Tap 객체
+        
         [Header("Stage Selection Buttons")]
         [SerializeField] private Button easyButton;
         [SerializeField] private Button normalButton;
@@ -29,22 +31,25 @@ namespace ParkSeyang
         [Header("Ranking Buttons")]
         [SerializeField] private Button rankingCloseButton;     // 랭킹 창 X 버튼
 
+        [Header("Help tap")]
+        [SerializeField] private Button helpCloseButton;        // 도움말 창 X 버튼
+        
         [Header("User Info (Legacy)")]
         [SerializeField] private TMP_Text userIdText;
 
         private void OnEnable()
         {
-            if (UserDataManager.Instance != null)
+            if (FirebaseFirestoreManager.Instance != null)
             {
-                UserDataManager.Instance.OnUserDataChanged += Refresh;
+                FirebaseFirestoreManager.Instance.OnDataUpdated += Refresh;
             }
         }
 
         private void OnDisable()
         {
-            if (UserDataManager.Instance != null)
+            if (FirebaseFirestoreManager.Instance != null)
             {
-                UserDataManager.Instance.OnUserDataChanged -= Refresh;
+                FirebaseFirestoreManager.Instance.OnDataUpdated -= Refresh;
             }
         }
 
@@ -64,6 +69,9 @@ namespace ParkSeyang
             if (rankingButton != null)
                 rankingButton.onClick.AddListener(OnRankingClick);
 
+            if (helpButton != null)
+                helpButton.onClick.AddListener(OnHelpClick);
+            
             // 난이도 선택 버튼 이벤트
             if (easyButton != null) easyButton.onClick.AddListener(() => OnDifficultySelected(0));
             if (normalButton != null) normalButton.onClick.AddListener(() => OnDifficultySelected(1));
@@ -75,6 +83,9 @@ namespace ParkSeyang
 
             if (rankingCloseButton != null)
                 rankingCloseButton.onClick.AddListener(CloseAllSubPanels);
+            
+            if (helpCloseButton != null)
+                helpCloseButton.onClick.AddListener(CloseAllSubPanels);
         }
 
         /// <summary>
@@ -84,6 +95,7 @@ namespace ParkSeyang
         {
             if (stageSelectionPanel != null) stageSelectionPanel.SetActive(false);
             if (rankingPanel != null) rankingPanel.SetActive(false);
+            if (helpPanel != null) helpPanel.SetActive(false);
             
             SetMainButtonsActive(true);
         }
@@ -108,26 +120,36 @@ namespace ParkSeyang
 
         private void OnRankingClick()
         {
-            SetMainButtonsActive(false);
-
-            if (rankingPanel != null)
+            // [수정] 통합 UIManager를 통해 RankingUI를 엽니다.
+            if (UIManager.Instance != null)
             {
-                rankingPanel.SetActive(true);
+                UIManager.Instance.SetUIActive(UIType.Ranking, true);
             }
-
-            RefreshRankingData();
         }
 
+<<<<<<< Updated upstream
+        private void OnHelpClick()
+        {
+            SetMainButtonsActive(false);
+
+            if (helpPanel != null)
+            {
+                helpPanel.SetActive(true);
+            }
+        }
+        
         private void RefreshRankingData() => 
             Debug.Log("[LobbyUI] Requesting ranking data refresh from Firestore...");
 
+=======
+>>>>>>> Stashed changes
         private void OnDifficultySelected(int difficultyIndex)
         {
             Debug.Log($"[LobbyUI] Difficulty {difficultyIndex} Selected. Transitioning to Game Scene.");
 
-            // [추가] 선택한 난이도를 전역 시스템에 저장
             if (GameStatusController.Instance != null)
             {
+                // [참고] DifficultyLevel enum 타입 캐스팅 확인 필요
                 GameStatusController.Instance.SelectedDifficulty = (DifficultyLevel)difficultyIndex;
             }
 
@@ -150,6 +172,7 @@ namespace ParkSeyang
         {
             base.Open();
             CloseAllSubPanels();
+            Refresh();
         }
 
         public override void Close()
@@ -162,15 +185,20 @@ namespace ParkSeyang
         {
             if (userIdText != null)
             {
-                // [수정] UserDataManager에서 실제 유저의 ID를 가져와서 출력합니다.
-                if (UserDataManager.Instance != null && UserDataManager.Instance.CurrentUserData != null)
+                // [수정] 고도화된 매니저에서 실제 유저의 이름을 가져와서 출력합니다.
+                var data = FirebaseFirestoreManager.Instance.currentData;
+                if (data != null && string.IsNullOrEmpty(data.userName) == false)
                 {
-                    userIdText.text = UserDataManager.Instance.CurrentUserData.userId;
+                    userIdText.text = data.userName;
                 }
                 else
                 {
+<<<<<<< Updated upstream
                     // 데이터가 없는 경우 기본값 혹은 로딩 중 표시
+                    userIdText.text = "익명";
+=======
                     userIdText.text = "Loading...";
+>>>>>>> Stashed changes
                 }
             }
         }

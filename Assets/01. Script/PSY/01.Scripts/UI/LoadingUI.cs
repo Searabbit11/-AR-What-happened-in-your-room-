@@ -1,8 +1,10 @@
 using System;
-using UnityEngine;
-using UnityEngine.UI;
-using Cysharp.Threading.Tasks;
 using System.Threading;
+using Cysharp.Threading.Tasks;
+using Firebase.Auth;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace ParkSeyang
 {
@@ -10,89 +12,150 @@ namespace ParkSeyang
     /// 로딩 씬에서 유저 정보를 불러오는 시각적 연출을 담당하며, 완료 후 로비로 이동하는 UI 클래스입니다.
     /// Open() 시점에 연출 및 데이터 로딩을 시작합니다.
     /// </summary>
-    public class LoadingUI : BaseUI
+    public sealed class LoadingUI : BaseUI
     {
-        public override UIType UIType => UIType.Loading;
-
         [Header("UI References")]
-        [SerializeField] private Image loadingIcon;          
-        [SerializeField] private Animator loadingAnimator;   
+        [SerializeField] private Image loadingIcon;
+        [SerializeField] private Animator loadingAnimator;
         [SerializeField] private Animator loadingTextAnimator;
 
         [Header("Settings")]
-        [SerializeField] private float minLoadingDuration = 1.0f; // 최소 연출 시간 (너무 빨리 끝나면 어색하므로)
+        [SerializeField] private float minLoadingDuration = 1.0f; // 최소 연출 대기 시간
 
-        private CancellationTokenSource _cts;
+        /// <summary>
+        /// 비동기 로딩 작업의 생명주기를 관리하는 컨트롤러입니다.
+        /// 씬이 바뀌거나 오브젝트가 파괴될 때, 실행 중인 로직(데이터 로드 등)을 안전하게 멈추기 위한 '정지 신호기' 역할을 합니다.
+        /// </summary>
+        private CancellationTokenSource loadingTaskController;
 
-        protected override void Start()
+        public override UIType UIType => UIType.Loading;
+
+        /// <summary>
+        /// UIManager에 의해 UI가 열릴 때 호출되는 진입점입니다.
+        /// </summary>
+        public override void Open()
         {
-            base.Start();
+            gameObject.SetActive(true);
+            
+            // 1. 새로운 로딩 작업을 시작하기 전에 기존 작업을 초기화합니다.
+            ResetLoadingTaskController();
+            
+            // 2. 실제 로딩 프로세스를 비동기로 실행합니다. (토큰을 넘겨주어 제어권을 부여합니다.)
+            LoadingProcessAsync(loadingTaskController.Token).Forget();
         }
+
+        /// <summary>
+        /// UI가 닫힐 때 호출되며, 진행 중인 모든 비동기 로직을 즉시 중단시킵니다.
+        /// </summary>
+        public override void Close()
+        {
+            StopAllLoadingTasks();
+            gameObject.SetActive(false);
+        }
+
+        public override void Refresh() { }
 
         /// <summary>
         /// 데이터 로딩 및 연출 프로세스를 통합하여 처리합니다.
         /// </summary>
+        /// <param name="token">작업 중단 신호를 감지하기 위한 수신기입니다.</param>
         private async UniTask LoadingProcessAsync(CancellationToken token)
         {
-            Debug.Log("[LoadingUI] Loading sequence started.");
+            // [방어 코드] 현재 씬이 실제로 'Loading' 전용 씬인지 확인합니다.
+            string currentSceneName = SceneManager.GetActiveScene().name;
+            if (currentSceneName.Contains("Loading") == false)
+            {
+                return;
+            }
 
-            // 1. [수정] 최소 연출 시간 보장을 위해 Realtime 타입으로 대기
-            var minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), delayType: DelayType.Realtime, cancellationToken: token);
+            // 1. 최소 연출 시간 대기 설정 (너무 빨리 끝나면 유저가 로딩을 인지하지 못함)
+            UniTask minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), delayType: DelayType.Realtime, cancellationToken: token);
 
-            // 2. 실제 유저 데이터 로딩 시작
-            var dataLoadingTask = UserDataManager.Instance.LoadUserDataAsync(UserDataManager.Instance.LastLoginId);
+            // 2. 유저 데이터 동기화 시작 (Firebase Auth에 로그인된 UID 기준)
+            string uid = FirebaseAuth.DefaultInstance.CurrentUser?.UserId;
+            
+            if (string.IsNullOrEmpty(uid) == true)
+            {
+                HandleMissingUserSession();
+                return;
+            }
 
-            // 3. 두 작업이 모두 완료될 때까지 대기
-            await UniTask.WhenAll(minWaitTask, dataLoadingTask);
+            // [핵심] 고도화된 매니저를 통해 로컬/서버 데이터를 동기화하며 로드 (High-Score Winner 전략)
+            UniTask<UserData> dataSyncTask = FirebaseFirestoreManager.Instance.LoadUserDataAsync(uid);
 
-            Debug.Log("[LoadingUI] Loading sequence completed. Transitioning to Lobby...");
+            // 3. 연출 대기 시간과 데이터 동기화 작업이 '둘 다' 끝날 때까지 기다립니다.
+            await UniTask.WhenAll(minWaitTask, dataSyncTask);
 
-            // 로비 씬으로 이동
+            // 4. 모든 데이터 준비가 완료되었으므로 로비로 이동합니다.
+            NavigateToLobby();
+
+            // 5. 로딩 프로세스가 완전히 종료되었으므로 UI를 정리합니다.
+            FinalizeLoadingSequence();
+        }
+
+        /// <summary>
+        /// 기존에 실행 중이던 로딩 컨트롤러를 파괴하고 새롭게 생성합니다.
+        /// </summary>
+        private void ResetLoadingTaskController()
+        {
+            // 이미 작동 중인 컨트롤러가 있다면 정지 신호를 보내고 메모리에서 해제합니다.
+            loadingTaskController?.Cancel();
+            loadingTaskController?.Dispose();
+
+            // 새로운 작업을 위한 컨트롤러를 생성하되, 오브젝트가 파괴될 때도 자동으로 멈추도록 연결합니다.
+            loadingTaskController = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
+        }
+
+        /// <summary>
+        /// 현재 작동 중인 모든 로딩 관련 비동기 작업을 안전하게 중단합니다.
+        /// </summary>
+        private void StopAllLoadingTasks()
+        {
+            loadingTaskController?.Cancel();
+            loadingTaskController?.Dispose();
+            loadingTaskController = null;
+        }
+
+        /// <summary>
+        /// 유저 세션 정보가 없을 경우 에러를 출력하고 로그인 화면으로 돌려보냅니다.
+        /// </summary>
+        private void HandleMissingUserSession()
+        {
+            Debug.LogError("[LoadingUI] 로그인 정보(UID)를 찾을 수 없습니다. 타이틀로 돌아갑니다.");
+            if (GameSceneManager.Instance != null)
+            {
+                GameSceneManager.Instance.ToLogin();
+            }
+        }
+
+        /// <summary>
+        /// 데이터 로드가 완료된 후 로비 씬으로 안전하게 전환합니다.
+        /// </summary>
+        private void NavigateToLobby()
+        {
             if (GameSceneManager.Instance != null)
             {
                 GameSceneManager.Instance.ToLobby();
             }
             else
             {
-                // Fallback (매니저가 없을 경우)
-                UnityEngine.SceneManagement.SceneManager.LoadScene("02_TestLobbyScene");
+                // 씬 매니저가 없을 경우 직접 로드 (방어 코드)
+                SceneManager.LoadScene("02_TestLobbyScene");
             }
+        }
 
-            // [핵심] 모든 연출과 이동이 끝난 후 UI 비활성화
+        /// <summary>
+        /// 모든 로딩 시퀀스가 성공적으로 완료된 후 UI 상태를 최종 정리합니다.
+        /// </summary>
+        private void FinalizeLoadingSequence()
+        {
             if (UIManager.Instance != null)
             {
                 UIManager.Instance.SetUIActive(UIType.Loading, false);
             }
         }
 
-        // --- BaseUI 추상 메서드 구현 ---
-
-        public override void Open()
-        {
-            gameObject.SetActive(true);
-            
-            // 기존 작업 취소 후 새로 시작
-            _cts?.Cancel();
-            _cts?.Dispose();
-            _cts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
-
-            LoadingProcessAsync(_cts.Token).Forget();
-        }
-
-        public override void Close()
-        {
-            _cts?.Cancel();
-            _cts?.Dispose();
-            _cts = null;
-            gameObject.SetActive(false);
-        }
-
-        public override void Refresh() { }
-
-        protected virtual void OnDestroy()
-        {
-            _cts?.Cancel();
-            _cts?.Dispose();
-        }
+        // 오브젝트가 파괴될 때 혹시 남아있을지 모르는 모든 작업을 최종적으로 멈춥니다.
+        private void OnDestroy() => StopAllLoadingTasks();
     }
 }

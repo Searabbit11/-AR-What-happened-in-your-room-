@@ -19,7 +19,7 @@ namespace ParkSeyang
         #region 실시간 데이터 (Model)
         private float waterGauge = 100f;
         private int currentScore = 0;
-        private float gameTimer = 10.0f; // 150초
+        private float gameTimer = 150.0f; // 150초
         private float scanProgress = 0f;
         
         public float WaterGauge => waterGauge;
@@ -77,9 +77,9 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// 새로운 게임 시작 시 모든 데이터를 초기화합니다.
+        /// 새로운 게임 시작 시 또는 로비 복귀 시 모든 데이터를 초기화합니다.
         /// </summary>
-        public void ResetStatus(float initialTime, float initialWater)
+        public void ResetStatus(float initialTime = 150f, float initialWater = 100f)
         {
             currentScore = 0;
             gameTimer = initialTime;
@@ -90,6 +90,8 @@ namespace ParkSeyang
             OnTimerChanged?.Invoke(gameTimer);
             OnWaterChanged?.Invoke(waterGauge);
             OnScanProgressChanged?.Invoke(scanProgress);
+            
+            Debug.Log("[GameStatusController] Game data has been fully reset.");
         }
         #endregion
     }

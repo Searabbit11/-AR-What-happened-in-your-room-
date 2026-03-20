@@ -29,7 +29,7 @@ namespace ParkSeyang
         [SerializeField] private List<DifficultySpawnSettings> difficultySettings = new List<DifficultySpawnSettings>();
         
         [Header("공통 설정")]
-        [SerializeField] private float spawnHeightOffset = 0.05f;
+        [SerializeField] private float spawnHeightOffset = 0.001f;
         [SerializeField] private LayerMask waterTankLayer; // [추가] 물탱크 레이어
 
         private Dictionary<DifficultyLevel, DifficultySpawnSettings> settingsCache = new Dictionary<DifficultyLevel, DifficultySpawnSettings>();
@@ -206,6 +206,9 @@ namespace ParkSeyang
 
         private Vector3 GetRandomPositionOnPlane(ARPlane plane)
         {
+            // [개선] 스캔된 통합 바닥 높이를 가져옵니다.
+            float floorHeight = (scanProvider != null) ? scanProvider.GetScannedFloorHeight() : plane.center.y;
+
             // 평면의 중심에서 랜덤한 오프셋 계산 (단순화된 바운더리 체크)
             float randomX = Random.Range(-plane.extents.x * 0.8f, plane.extents.x * 0.8f);
             float randomY = Random.Range(-plane.extents.y * 0.8f, plane.extents.y * 0.8f);
@@ -214,8 +217,8 @@ namespace ParkSeyang
             Vector3 localPos = new Vector3(randomX, 0, randomY);
             Vector3 worldPos = plane.transform.TransformPoint(localPos);
             
-            // [개선] 평면의 노멀(transform.up) 방향으로 살짝 띄움 (허공 방지 및 Z-Fighting 방지)
-            worldPos += plane.transform.up * spawnHeightOffset;
+            // [디테일 수정] Y좌표를 계산된 바닥 높이로 고정하고, 오프셋만큼만 띄웁니다.
+            worldPos.y = floorHeight + spawnHeightOffset;
 
             return worldPos;
         }
