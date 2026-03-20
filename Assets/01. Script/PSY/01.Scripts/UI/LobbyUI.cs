@@ -192,7 +192,7 @@ namespace ParkSeyang
                 else
                 {
                     // 데이터가 없는 경우 기본값 혹은 로딩 중 표시
-                    userIdText.text = "Loading...";
+                    userIdText.text = "익명";
                 }
             }
         }
