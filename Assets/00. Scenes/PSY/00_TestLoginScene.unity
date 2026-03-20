@@ -552,7 +552,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 014c2982e814ea848a9e7bbe15becb0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FirebaseManager
-  monsterInventory: []
+  inventory: []
 --- !u!4 &747734666
 Transform:
   m_ObjectHideFlags: 0
@@ -2292,10 +2292,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: LobbyUI
       objectReference: {fileID: 0}
-    - target: {fileID: 4768444671416087999, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4877630556672655090, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2374,6 +2370,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4877630556672655090, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8453700343803987717, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
