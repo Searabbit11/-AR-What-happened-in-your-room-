@@ -68,25 +68,52 @@ namespace ParkSeyang
                 return;
             }
 
-            // 1. 최소 연출 시간 대기 설정 (너무 빨리 끝나면 유저가 로딩을 인지하지 못함)
+            // 1. 최소 연출 시간 대기 설정 (시스템 흐름의 일관성을 위해 리얼타임 딜레이 사용)
             UniTask minWaitTask = UniTask.Delay(TimeSpan.FromSeconds(minLoadingDuration), delayType: DelayType.Realtime, cancellationToken: token);
 
             // 2. 유저 데이터 동기화 시작 (Firebase Auth에 로그인된 UID 기준)
-            string uid = FirebaseAuth.DefaultInstance.CurrentUser?.UserId;
+            // [수정] 3중 방어 UID 복구 로직 가동
+            string uid = FirebaseAuthManager.Instance.CurrentUser?.UserId;
             
             if (string.IsNullOrEmpty(uid) == true)
             {
+                Debug.LogWarning("[LoadingUI] Firebase Auth session is null. Trying to recover UID...");
+                
+                // 방법 1: 이미 메모리에 로드된 데이터가 있는지 확인
+                uid = FirebaseFirestoreManager.Instance.currentData?.userUID;
+
+                if (string.IsNullOrEmpty(uid) == true)
+                {
+                    // 방법 2: 마지막으로 로그인을 시도했던 ID를 기억해 로컬 파일에서 UID를 역추적
+                    string lastId = FirebaseAuthManager.Instance.LastAttemptedId;
+                    Debug.Log($"[LoadingUI] Attempting local recovery for ID: {lastId}");
+                    uid = UserDataSystem.Instance.FindUIDById(lastId);
+                }
+            }
+
+            if (string.IsNullOrEmpty(uid) == true)
+            {
+                Debug.LogError("[LoadingUI] All UID recovery attempts failed. Returning to login.");
                 HandleMissingUserSession();
                 return;
             }
 
-            // [핵심] 고도화된 매니저를 통해 로컬/서버 데이터를 동기화하며 로드 (High-Score Winner 전략)
+            Debug.Log($"[LoadingUI] UID Confirmed for Data Sync: {uid}");
+
+            // [핵심] 고도화된 매니저를 통해 로컬/서버 데이터를 동기화하며 로드 (타임아웃 추가)
             UniTask<UserData> dataSyncTask = FirebaseFirestoreManager.Instance.LoadUserDataAsync(uid);
 
-            // 3. 연출 대기 시간과 데이터 동기화 작업이 '둘 다' 끝날 때까지 기다립니다.
-            await UniTask.WhenAll(minWaitTask, dataSyncTask);
+            try
+            {
+                // 3. 연출 대기 시간과 데이터 동기화 작업이 '둘 다' 끝날 때까지 기다립니다. (최대 5초)
+                await UniTask.WhenAll(minWaitTask, dataSyncTask).Timeout(TimeSpan.FromSeconds(5));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[LoadingUI] Data sync timed out or failed (Proceeding to Lobby): {e.Message}");
+            }
 
-            // 4. 모든 데이터 준비가 완료되었으므로 로비로 이동합니다.
+            // 4. 모든 데이터 준비가 완료되었거나 타임아웃 되었으므로 로비로 이동합니다.
             NavigateToLobby();
 
             // 5. 로딩 프로세스가 완전히 종료되었으므로 UI를 정리합니다.

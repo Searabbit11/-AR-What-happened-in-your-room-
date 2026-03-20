@@ -22,6 +22,18 @@ namespace ParkSeyang
 
         public bool IsInitialized { get; private set; }
 
+        /// <summary>
+        /// 현재 로그인된 유저 정보를 반환합니다.
+        /// </summary>
+        public FirebaseUser CurrentUser => auth?.CurrentUser;
+
+        /// <summary>
+        /// 가장 최근에 로그인을 시도했거나 성공한 유저의 ID(이름)를 기억합니다.
+        /// </summary>
+        public string LastAttemptedId { get; private set; }
+
+        public void UpdateLastAttemptedId(string id) => LastAttemptedId = id;
+
         protected override void OnInitialize()
         {
             // OnInitialize에서는 시작만 알리고, 실제 대기는 내부 로직에서 처리합니다.

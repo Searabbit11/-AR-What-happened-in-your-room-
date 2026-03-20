@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Cysharp.Threading.Tasks;
 
 namespace ParkSeyang
 {
@@ -50,22 +51,26 @@ namespace ParkSeyang
         {
             // 중복 클릭 방지
             if (menuButton != null) menuButton.interactable = false;
+            if (restartButton != null) restartButton.interactable = false;
 
-            // 1. [데이터 저장] ResultState의 저장 로직 호출
+            // 1. [데이터 저장] ResultState의 저장 로직 호출 (Firebase 랭킹 갱신 포함)
             if (InGameSystem.Instance != null && InGameSystem.Instance.CurrentState is ResultState resultState)
             {
-                // UI 피드백 (필요 시 "저장 중..." 텍스트 표시 가능)
-                if (finalScoreText != null) finalScoreText.text = "Saving Data...";
+                // UI 피드백: 텍스트 변경으로 저장 중임을 알림
+                if (finalScoreText != null) finalScoreText.text = "Updating Ranking...";
                 
                 await resultState.SaveResultAsync();
+                
+                if (finalScoreText != null) finalScoreText.text = "Sync Complete!";
             }
+
+            // 2. 씬 전환 전 데이터 연동 대기 (TimeSpan 활용으로 에러 해결)
+            await UniTask.Delay(System.TimeSpan.FromMilliseconds(500), delayType: DelayType.Realtime);
 
             if (GameSceneManager.Instance != null)
             {
-                // 2. 현재 UI 비활성화
+                // 3. UI 비활성화 및 로비 이동
                 UIManager.Instance.SetUIActive(UIType.Result, false);
-                
-                // 3. 로비 씬으로 이동
                 GameSceneManager.Instance.ToLobby();
             }
         }
@@ -79,7 +84,6 @@ namespace ParkSeyang
             UIManager.Instance.SetUIActive(UIType.Result, false);
 
             // 2. 인게임 시스템을 초기화(스캔) 상태로 되돌림
-            // InitializeState에서 데이터 리셋 및 스캔 활성화를 처리합니다.
             if (InGameSystem.Instance != null)
             {
                 InGameSystem.Instance.ChangeState<InitializeState>();

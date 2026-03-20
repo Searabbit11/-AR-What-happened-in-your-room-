@@ -239,8 +239,8 @@ namespace ParkSeyang
             bool anyPopupActive = uiDictionary.Values.Any(ui => ui != null && ui.IsPopup == true && ui.gameObject.activeSelf == true);
             IsPopupOpen = anyPopupActive;
 
-            // 팝업이 열려 있으면 게임 일시정지 (AR 환경에 따라 조정 가능)
-            Time.timeScale = IsPopupOpen ? 0f : 1f;
+            // [수정] ZeroDarkMos 님의 지침에 따라 일괄적인 Time.timeScale = 0 로직을 제거합니다.
+            // 이제 개별 UI가 필요에 따라 시간을 조절하거나, 배경이 멈추지 않은 상태로 유지됩니다.
         }
 
         public void RefreshUIState() => UpdateGlobalState();

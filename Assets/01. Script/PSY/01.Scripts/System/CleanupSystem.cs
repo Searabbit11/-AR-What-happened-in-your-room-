@@ -38,6 +38,13 @@ namespace ParkSeyang
                 eventBinder = new CleanupEventBinder();
             }
 
+            // [안전 장치] 데이터 유효성 검사
+            if (effectData == null)
+            {
+                Debug.LogError("[CleanupSystem] EffectData가 인스펙터에서 연결되지 않았습니다! 전투 연출이 작동하지 않습니다.");
+                return;
+            }
+
             eventBinder.Initialize(effectData);
             eventBinder.Enable();
         }

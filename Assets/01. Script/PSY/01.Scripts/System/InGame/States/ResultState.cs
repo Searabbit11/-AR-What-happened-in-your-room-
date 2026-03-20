@@ -28,8 +28,7 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// 이번 판의 결과를 유저 데이터(최고 기록)에 저장하고 랭킹을 갱신합니다.
-        /// 로비 버튼 클릭 시 ResultUI를 통해 호출될 예정입니다.
+        /// 이번 판의 결과를 유저 데이터(최고 기록)에 저장하고 랭킹 시스템을 동기화합니다.
         /// </summary>
         public async UniTask SaveResultAsync()
         {
@@ -38,21 +37,19 @@ namespace ParkSeyang
 
             try
             {
-                // 1. [최고 점수 갱신 및 데이터 저장] 고도화된 매니저 사용
+                Debug.Log($"[ResultState] === Firebase Ranking Update Start (Score: {finalScore}) ===");
+                
+                // 1. [데이터 저장] 최고 점수 경신 시 Firebase Firestore에 자동 업로드
                 await FirebaseFirestoreManager.Instance.UpdateBestScore(finalScore);
 
-                // 2. [랭킹 시스템 동기화] (JSH 팀원 브릿지 유지)
-                if (JSH.ScoreUIController.Instance != null)
-                {
-                    await JSH.ScoreUIController.Instance.UpdateScoreAndBoardAsync(finalScore);
-                    Debug.Log($"[ResultState] Ranking sync request sent: {finalScore}");
-                }
+                // 2. 서버 반영을 위한 안정화 대기
+                await UniTask.Delay(300, delayType: DelayType.Realtime);
 
-                Debug.Log("[ResultState] Data sync process finished.");
+                Debug.Log("[ResultState] Firebase Ranking Update Completed Successfully.");
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[ResultState] 데이터 저장 중 오류 발생: {e.Message}");
+                Debug.LogError($"[ResultState] 점수 갱신 중 치명적 오류: {e.Message}");
             }
         }
 
