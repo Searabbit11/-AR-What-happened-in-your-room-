@@ -36,13 +36,13 @@ namespace ParkSeyang
         private Dictionary<ICleanAgent, BeamVfx> beamInstances = new Dictionary<ICleanAgent, BeamVfx>();
         
         // [임시 주석] 사운드 관리를 위한 오디오 소스
-        // private AudioSource loopAudioSource;
+        private AudioSource loopAudioSource;
 
         public void Initialize(CleanupEffectData data)
         {
             effectData = data;
 
-            /* [임시 주석] 사운드 시스템 비활성화
+            
             if (CleanupSystem.Instance != null && loopAudioSource == null)
             {
                 loopAudioSource = CleanupSystem.Instance.gameObject.AddComponent<AudioSource>();
@@ -50,7 +50,7 @@ namespace ParkSeyang
                 loopAudioSource.playOnAwake = false;
                 if (effectData != null) loopAudioSource.clip = effectData.washSound;
             }
-            */
+            
         }
 
         public void Enable()
@@ -119,12 +119,12 @@ namespace ParkSeyang
                 }
             }
 
-            /* [임시 주석] 사운드 재생 비활성화
+           
             if (loopAudioSource != null && loopAudioSource.isPlaying == false)
             {
                 loopAudioSource.Play();
             }
-            */
+            
         }
 
         private void OnStopSpraying(ICleanAgent agent)
@@ -136,12 +136,12 @@ namespace ParkSeyang
                 beamInstances.Remove(agent);
             }
 
-            /* [임시 주석] 사운드 중단 비활성화
+            
             if (beamInstances.Count == 0 && loopAudioSource != null)
             {
                 loopAudioSource.Stop();
             }
-            */
+            
         }
 
         private void OnSomeoneCleaned(CleanupEvent cleanupEvent)

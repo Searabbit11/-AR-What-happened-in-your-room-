@@ -982,7 +982,7 @@ MonoBehaviour:
     dustRemoveEffect: {fileID: 0}
     stubbornRemoveEffect: {fileID: 0}
     stainRemoveEffect: {fileID: 0}
-    washSound: {fileID: 0}
+    washSound: {fileID: 8300000, guid: 1a2942e81a96d7341a3e0da3d04efe89, type: 3}
     cleanFinishSound: {fileID: 0}
 --- !u!4 &1751135751
 Transform:
