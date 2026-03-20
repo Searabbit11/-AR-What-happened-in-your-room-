@@ -15,11 +15,13 @@ namespace ParkSeyang
         [Header("Main Lobby Buttons")]
         [SerializeField] private Button gameStartButton;
         [SerializeField] private Button rankingButton;
-
+        [SerializeField] private Button helpButton;
+        
         [Header("Sub Panels (Objects)")]
         [SerializeField] private GameObject stageSelectionPanel; // Stage selection 객체
         [SerializeField] private GameObject rankingPanel;        // Ranking 객체
-
+        [SerializeField] private GameObject helpPanel;           // Help Tap 객체
+        
         [Header("Stage Selection Buttons")]
         [SerializeField] private Button easyButton;
         [SerializeField] private Button normalButton;
@@ -29,6 +31,9 @@ namespace ParkSeyang
         [Header("Ranking Buttons")]
         [SerializeField] private Button rankingCloseButton;     // 랭킹 창 X 버튼
 
+        [Header("Help tap")]
+        [SerializeField] private Button helpCloseButton;        // 도움말 창 X 버튼
+        
         [Header("User Info (Legacy)")]
         [SerializeField] private TMP_Text userIdText;
 
@@ -64,6 +69,9 @@ namespace ParkSeyang
             if (rankingButton != null)
                 rankingButton.onClick.AddListener(OnRankingClick);
 
+            if (helpButton != null)
+                helpButton.onClick.AddListener(OnHelpClick);
+            
             // 난이도 선택 버튼 이벤트
             if (easyButton != null) easyButton.onClick.AddListener(() => OnDifficultySelected(0));
             if (normalButton != null) normalButton.onClick.AddListener(() => OnDifficultySelected(1));
@@ -75,6 +83,9 @@ namespace ParkSeyang
 
             if (rankingCloseButton != null)
                 rankingCloseButton.onClick.AddListener(CloseAllSubPanels);
+            
+            if (helpCloseButton != null)
+                helpCloseButton.onClick.AddListener(CloseAllSubPanels);
         }
 
         /// <summary>
@@ -84,6 +95,7 @@ namespace ParkSeyang
         {
             if (stageSelectionPanel != null) stageSelectionPanel.SetActive(false);
             if (rankingPanel != null) rankingPanel.SetActive(false);
+            if (helpPanel != null) helpPanel.SetActive(false);
             
             SetMainButtonsActive(true);
         }
@@ -118,6 +130,16 @@ namespace ParkSeyang
             RefreshRankingData();
         }
 
+        private void OnHelpClick()
+        {
+            SetMainButtonsActive(false);
+
+            if (helpPanel != null)
+            {
+                helpPanel.SetActive(true);
+            }
+        }
+        
         private void RefreshRankingData() => 
             Debug.Log("[LobbyUI] Requesting ranking data refresh from Firestore...");
 

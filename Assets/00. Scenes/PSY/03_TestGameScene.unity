@@ -608,7 +608,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ARScanProvider
   planeManager: {fileID: 231787202}
   arSession: {fileID: 1918566914}
-  occlusionMaterial: {fileID: 2100000, guid: 99097e6285ceef3428d74212b7b886d0, type: 2}
   planeVisualOffset: -0.01
   targetHorizontalArea: 20
   groupingDistance: 0.1
@@ -943,8 +942,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1099920137}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.17325173, y: 0.74868375, z: -0.17669196, w: 0.61500937}
-  m_LocalPosition: {x: 4.98, y: 0.79, z: 0.01}
+  m_LocalRotation: {x: 0.15551615, y: 0.7412924, z: -0.16188233, w: 0.6325302}
+  m_LocalPosition: {x: 4.5, y: 1.15, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
