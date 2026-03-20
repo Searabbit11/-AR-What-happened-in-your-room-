@@ -126,8 +126,7 @@ namespace ParkSeyang
                 UIManager.Instance.SetUIActive(UIType.Ranking, true);
             }
         }
-
-<<<<<<< Updated upstream
+        
         private void OnHelpClick()
         {
             SetMainButtonsActive(false);
@@ -140,9 +139,7 @@ namespace ParkSeyang
         
         private void RefreshRankingData() => 
             Debug.Log("[LobbyUI] Requesting ranking data refresh from Firestore...");
-
-=======
->>>>>>> Stashed changes
+        
         private void OnDifficultySelected(int difficultyIndex)
         {
             Debug.Log($"[LobbyUI] Difficulty {difficultyIndex} Selected. Transitioning to Game Scene.");
@@ -193,12 +190,8 @@ namespace ParkSeyang
                 }
                 else
                 {
-<<<<<<< Updated upstream
                     // 데이터가 없는 경우 기본값 혹은 로딩 중 표시
                     userIdText.text = "익명";
-=======
-                    userIdText.text = "Loading...";
->>>>>>> Stashed changes
                 }
             }
         }
