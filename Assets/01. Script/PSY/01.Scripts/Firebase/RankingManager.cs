@@ -7,10 +7,6 @@ using UnityEngine;
 
 namespace ParkSeyang
 {
-    /// <summary>
-    /// 글로벌 랭킹(리더보드) 시스템을 전담하는 매니저입니다.
-    /// Firestore에서 타인의 데이터까지 확실하게 읽어올 수 있도록 수동 매핑 및 방어 로직이 포함되었습니다.
-    /// </summary>
     public sealed class RankingManager : SingletonBase<RankingManager>
     {
         private FirebaseFirestore db;
@@ -27,9 +23,7 @@ namespace ParkSeyang
         private async UniTask InitializeRankingSystem()
         {
             if (IsInitialized == true) return;
-
             await FirebaseAuthManager.Instance.EnsureInitialized();
-
             try
             {
                 if (FirebaseAuthManager.Instance.App != null)
@@ -57,56 +51,76 @@ namespace ParkSeyang
             }
         }
 
-        /// <summary>
-        /// Firestore에서 bestScore 기준 상위 유저 데이터를 가져옵니다.
-        /// [핵심 수정] ConvertTo<UserData>()를 사용하여 타인의 데이터까지 완벽하게 로드합니다.
-        /// </summary>
         public async UniTask<List<UserData>> GetTopRankings(int limit = 15)
         {
             await EnsureInitialized();
-
             if (db == null) return new List<UserData>();
 
             List<UserData> rankings = new List<UserData>();
 
             try
             {
-                // bestScore 내림차순 쿼리
                 Query query = db.Collection(COLLECTION_NAME).OrderByDescending("bestScore").Limit(limit);
                 QuerySnapshot snapshot = await query.GetSnapshotAsync().AsUniTask();
 
-                Debug.Log($"[RankingManager] Firestore에서 {snapshot.Documents.Count()}개의 랭킹 데이터를 발견했습니다.");
+                Debug.Log($"[RankingManager] Firestore Query 성공: {snapshot.Documents.Count()}개의 문서를 발견했습니다.");
 
                 foreach (DocumentSnapshot document in snapshot.Documents)
                 {
-                    if (document.Exists == false) continue;
+                    if (document.Exists == false)
+                    {
+                        Debug.LogWarning($"[RankingManager] 문서({document.Id})가 존재하지 않습니다.");
+                        continue;
+                    }
 
                     try
                     {
-                        // [해결책] 수동 매핑 대신 객체 변환 기능을 사용하여 모든 필드를 안전하게 가져옵니다.
-                        UserData profile = document.ConvertTo<UserData>();
-                        
-                        if (profile != null)
+                        var data = document.ToDictionary();
+                        UserData profile = new UserData();
+
+                        // [추적 1] 닉네임 확인
+                        if (data.TryGetValue("userName", out object nameObj) && nameObj != null)
                         {
-                            // 문서 ID를 UID로 보완 (데이터 누락 방지)
-                            if (string.IsNullOrEmpty(profile.userUID) == true) profile.userUID = document.Id;
-                            
-                            rankings.Add(profile);
-                            Debug.Log($"[RankingManager] 유저 로드 성공: {profile.userName} - {profile.bestScore}점");
+                            profile.userName = nameObj.ToString();
                         }
+                        else
+                        {
+                            profile.userName = "Unknown";
+                            Debug.LogWarning($"[RankingManager] 문서({document.Id})에 'userName' 필드가 없습니다.");
+                        }
+
+                        // [추적 2] 점수 확인
+                        if (data.TryGetValue("bestScore", out object scoreObj) && scoreObj != null)
+                        {
+                            profile.bestScore = Convert.ToInt32(scoreObj);
+                        }
+                        else
+                        {
+                            profile.bestScore = 0;
+                            Debug.LogWarning($"[RankingManager] 문서({document.Id})에 'bestScore' 필드가 없습니다.");
+                        }
+
+                        // [추적 3] UID 확인
+                        if (data.TryGetValue("userUID", out object uidObj) && uidObj != null)
+                            profile.userUID = uidObj.ToString();
+                        else
+                            profile.userUID = document.Id;
+
+                        rankings.Add(profile);
+                        Debug.Log($"[RankingManager] 파싱 완료: {profile.userName} - {profile.bestScore}점");
                     }
                     catch (Exception ex)
                     {
-                        Debug.LogWarning($"[RankingManager] 유저 문서({document.Id}) 해석 중 오류: {ex.Message}");
+                        Debug.LogError($"[RankingManager] 문서({document.Id}) 데이터 파싱 중 치명적 오류: {ex.Message}");
                     }
                 }
             }
             catch (Exception e)
             {
-                Debug.LogError($"[RankingManager] 리더보드 로드 치명적 오류: {e.Message}");
+                Debug.LogError($"[RankingManager] 쿼리 실행 중 오류: {e.Message}");
             }
 
-            // 점수순 최종 정렬 보장 및 반환
+            Debug.Log($"[RankingManager] 최종 반환 리스트 개수: {rankings.Count}개");
             return rankings.OrderByDescending(u => u.bestScore).ToList();
         }
     }

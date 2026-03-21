@@ -1117,7 +1117,7 @@ GameObject:
   - component: {fileID: 8506200204551117962}
   - component: {fileID: 2578408720740719173}
   m_Layer: 5
-  m_Name: SignUpButton
+  m_Name: SignUpPanelButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1634,15 +1634,15 @@ RectTransform:
   m_GameObject: {fileID: 2173574238548584192}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.5, y: 2.5, z: 2.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1989161060342629527}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 7.500015, y: -112.49999}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchoredPosition: {x: 101.92, y: 146}
+  m_SizeDelta: {x: 330.0073, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7308089564236214263
 CanvasRenderer:
@@ -1672,10 +1672,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 659ceb8947c683b4a9e1216df0a67515, type: 2}
+  m_sharedMaterial: {fileID: 6898141960898469622, guid: 659ceb8947c683b4a9e1216df0a67515, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1694,20 +1694,20 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -2247,7 +2247,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1660565723702112162
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2270,7 +2270,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 82.3}
+  m_AnchoredPosition: {x: 0, y: 66.16}
   m_SizeDelta: {x: 600, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5065846638532164385
@@ -2352,7 +2352,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -3, y: 45}
+  m_AnchoredPosition: {x: 300, y: 45}
   m_SizeDelta: {x: 600, y: 500}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3123356158941336043
@@ -3712,10 +3712,16 @@ MonoBehaviour:
   isManagedByUIManager: 1
   backgroundImage: {fileID: 7205198010517849285}
   loginContent: {fileID: 4727941759296951814}
+  registerPanel: {fileID: 4523848227079377021}
   idInput: {fileID: 2707831565540495987}
   passwordInput: {fileID: 3450648468144202318}
+  registerIdInput: {fileID: 3353097168700301657}
+  registerNicknameInput: {fileID: 8481535089927489401}
+  registerPasswordInput: {fileID: 677175603988079915}
   loginButton: {fileID: 4396327812827116532}
-  registerButton: {fileID: 2578408720740719173}
+  openRegisterButton: {fileID: 2578408720740719173}
+  registerConfirmButton: {fileID: 5982135115580005390}
+  registerCancelButton: {fileID: 7393829026497011235}
   closeButton: {fileID: 5773141649567781374}
   statusText: {fileID: 8861837184940472515}
 --- !u!95 &3804601032731453620

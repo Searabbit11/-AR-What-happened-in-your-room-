@@ -739,13 +739,14 @@ GameObject:
   - component: {fileID: 4981713215452765555}
   - component: {fileID: 8083514127839380846}
   - component: {fileID: 1083832416106072704}
+  - component: {fileID: 453734530820185671}
   m_Layer: 5
   m_Name: Game End UI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4981713215452765555
 RectTransform:
   m_ObjectHideFlags: 0
@@ -808,6 +809,23 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &453734530820185671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6055909051938299307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14315d8363c34d338a9e21381c92f3b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.ResultUI
+  isPopup: 1
+  isManagedByUIManager: 1
+  finalScoreText: {fileID: 778552107725641184}
+  menuButton: {fileID: 3522769881965569556}
+  restartButton: {fileID: 164808422808871552}
 --- !u!1 &7783585323583943866
 GameObject:
   m_ObjectHideFlags: 0

@@ -105,12 +105,17 @@ namespace ParkSeyang
 
             try
             {
-                // 3. 연출 대기 시간과 데이터 동기화 작업이 '둘 다' 끝날 때까지 기다립니다. (최대 5초)
-                await UniTask.WhenAll(minWaitTask, dataSyncTask).Timeout(TimeSpan.FromSeconds(5));
+                // [안정성 강화] 데이터 동기화 대기 시간을 15초로 늘려 네트워크 지연에 대비합니다.
+                await UniTask.WhenAll(minWaitTask, dataSyncTask).Timeout(TimeSpan.FromSeconds(15));
+            }
+            catch (OperationCanceledException)
+            {
+                // UniTask 타임아웃 시 발생하는 취소 예외는 의도된 것이므로 경고 대신 정보를 남깁니다.
+                Debug.Log("[LoadingUI] 데이터 동기화가 지연되어 로컬 데이터를 우선 사용하여 로비로 이동합니다.");
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[LoadingUI] Data sync timed out or failed (Proceeding to Lobby): {e.Message}");
+                Debug.LogWarning($"[LoadingUI] 데이터 동기화 실패 (로비 진입 강제): {e.Message}");
             }
 
             // 4. 모든 데이터 준비가 완료되었거나 타임아웃 되었으므로 로비로 이동합니다.

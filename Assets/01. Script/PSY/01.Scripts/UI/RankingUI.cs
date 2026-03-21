@@ -1,14 +1,15 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using Cysharp.Threading.Tasks;
 using TMPro;
+using Cysharp.Threading.Tasks;
 
 namespace ParkSeyang
 {
     /// <summary>
     /// 글로벌 랭킹(리더보드)을 시각적으로 보여주는 UI 클래스입니다.
-    /// 슬롯 배열을 미리 생성하여 효율적으로 갱신합니다.
+    /// 스스로 데이터를 로드하고 슬롯을 갱신하며, 데이터 부재 시 피드백을 제공합니다.
     /// </summary>
     public sealed class RankingUI : BaseUI
     {
@@ -16,11 +17,14 @@ namespace ParkSeyang
         public override bool IsPopup => true;
 
         [Header("Ranking List (Prefabs/Container)")]
+        [SerializeField] private GridLayoutGroup rankingGrid;
         [SerializeField] private List<RankingSlot> rankingSlots = new List<RankingSlot>();
         [SerializeField] private Button closeButton;
 
         [Header("Status Feedback")]
         [SerializeField] private TMP_Text loadingText;
+
+        private bool isDataLoading = false;
 
         protected override void Awake()
         {
@@ -28,67 +32,86 @@ namespace ParkSeyang
             if (closeButton != null) closeButton.onClick.AddListener(Close);
         }
 
-        /// <summary>
-        /// 랭킹 창이 열릴 때마다 최신 데이터를 서버에서 가져옵니다.
-        /// </summary>
         public override void Open()
         {
             base.Open();
             RefreshRankingList().Forget();
         }
 
-        /// <summary>
-        /// 데이터를 가져와 랭킹 리스트를 갱신합니다.
-        /// </summary>
-        private async UniTask RefreshRankingList()
+        // [복구/보완] 랭킹 창이 닫힐 때 로비의 메인 콘텐츠를 다시 활성화합니다.
+        public override void Close()
         {
-            // 1. 초기화: 모든 슬롯 비활성화 및 로딩 표시
-            foreach (var slot in rankingSlots)
-            {
-                if (slot != null) slot.Clear();
-            }
-
-            if (loadingText != null) 
-            {
-                loadingText.text = "Loading Rankings...";
-                loadingText.gameObject.SetActive(true);
-            }
-
-            // 2. RankingManager를 통해 서버 데이터 로드
-            var rankings = await RankingManager.Instance.GetTopRankings(rankingSlots.Count);
+            base.Close();
             
-            // [수정] 내 데이터 정보 가져오기 (userId -> userUID 참조 변경)
-            string myUid = FirebaseFirestoreManager.Instance.currentData?.userUID ?? string.Empty;
-
-            if (loadingText != null) loadingText.gameObject.SetActive(false);
-
-            // 3. 데이터 바인딩
-            if (rankings == null || rankings.Count == 0)
+            // UIManager를 통해 로비 UI를 찾아서 상태를 복구시킵니다.
+            BaseUI lobby = null;
+            if (UIManager.Instance != null)
             {
-                if (loadingText != null)
-                {
-                    loadingText.text = "No Rankings Found.";
-                    loadingText.gameObject.SetActive(true);
-                }
-                return;
+                // UIManager의 사전에 등록된 LobbyUI를 가져와서 리프레시 및 강제 오픈(메인 콘텐츠 복구) 시도
+                UIManager.Instance.SetUIActive(UIType.Lobby, true);
             }
-
-            for (int i = 0; i < rankings.Count; i++)
-            {
-                // 리스트 범위를 벗어나지 않도록 방어 코드
-                if (i >= rankingSlots.Count) break;
-
-                // [수정] UID 비교를 통해 내 순위인지 판정 (userId -> userUID)
-                bool isMe = (rankings[i].userUID == myUid);
-                rankingSlots[i].SetData(i + 1, rankings[i], isMe);
-            }
-
-            Debug.Log("[RankingUI] 랭킹 리스트 갱신 완료.");
         }
 
-        /// <summary>
-        /// 외부에서 갱신이 필요할 때 호출합니다.
-        /// </summary>
+        private async UniTask RefreshRankingList()
+        {
+            if (isDataLoading == true) return;
+            isDataLoading = true;
+
+            try
+            {
+                rankingSlots.Clear();
+                if (rankingGrid != null)
+                {
+                    rankingSlots.AddRange(rankingGrid.GetComponentsInChildren<RankingSlot>(true));
+                }
+
+                foreach (var slot in rankingSlots) if (slot != null) slot.Clear();
+
+                if (loadingText != null)
+                {
+                    loadingText.text = "Loading Leaderboard...";
+                    loadingText.gameObject.SetActive(true);
+                }
+
+                var rankings = await RankingManager.Instance.GetTopRankings(Mathf.Max(15, rankingSlots.Count));
+                string myUid = FirebaseFirestoreManager.Instance.currentData?.userUID ?? string.Empty;
+
+                if (rankings == null || rankings.Count == 0)
+                {
+                    if (loadingText != null)
+                    {
+                        loadingText.text = "No Rankings Data Found.";
+                        loadingText.gameObject.SetActive(true);
+                    }
+                    return;
+                }
+
+                if (loadingText != null) loadingText.gameObject.SetActive(false);
+
+                int displayCount = 0;
+                for (int i = 0; i < rankings.Count; i++)
+                {
+                    if (i >= rankingSlots.Count) break;
+                    if (rankingSlots[i] == null || rankings[i] == null) continue;
+
+                    bool isMe = (rankings[i].userUID == myUid);
+                    rankingSlots[i].SetData(i + 1, rankings[i], isMe);
+                    displayCount++;
+                }
+
+                Debug.Log($"[RankingUI] Leaderboard updated: {displayCount} users displayed.");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[RankingUI] Error: {ex.Message}");
+                if (loadingText != null) loadingText.text = "Failed to load rankings.";
+            }
+            finally
+            {
+                isDataLoading = false;
+            }
+        }
+
         public override void Refresh()
         {
             RefreshRankingList().Forget();

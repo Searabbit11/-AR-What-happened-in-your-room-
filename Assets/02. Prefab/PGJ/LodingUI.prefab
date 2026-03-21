@@ -225,6 +225,7 @@ GameObject:
   - component: {fileID: 3813964386666908732}
   - component: {fileID: 7378350417260082264}
   - component: {fileID: 1941393180079189441}
+  - component: {fileID: 6436243633911252702}
   m_Layer: 5
   m_Name: LodingUI
   m_TagString: Untagged
@@ -312,7 +313,7 @@ Animator:
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 7f430796ad62356458524e4b871ea766, type: 2}
   m_CullingMode: 0
-  m_UpdateMode: 0
+  m_UpdateMode: 2
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
@@ -322,6 +323,24 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6436243633911252702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 837758570465343289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e30cd391c9f3f90458d27c3945722df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ParkSeyang.LoadingUI
+  isPopup: 1
+  isManagedByUIManager: 1
+  loadingIcon: {fileID: 5229622822968873219}
+  loadingAnimator: {fileID: 3269067869380112880}
+  loadingTextAnimator: {fileID: 1941393180079189441}
+  minLoadingDuration: 1
 --- !u!1 &1490840307369943288
 GameObject:
   m_ObjectHideFlags: 0

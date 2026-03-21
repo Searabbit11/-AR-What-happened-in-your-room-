@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2110678887230816293}
   - component: {fileID: 7182760353555012292}
   - component: {fileID: 2053425585334984306}
-  - component: {fileID: 5212966781602349213}
+  - component: {fileID: 8813290572718867324}
   m_Layer: 5
   m_Name: RankSlot
   m_TagString: Untagged
@@ -79,7 +79,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &5212966781602349213
+--- !u!114 &8813290572718867324
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -94,8 +94,8 @@ MonoBehaviour:
   rankText: {fileID: 788031297170241088}
   userNameText: {fileID: 3880260002074901327}
   scoreText: {fileID: 2195005325871889860}
-  highlightColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  highlightColor: {r: 0, g: 1, b: 0, a: 1}
+  defaultColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &1487341376929171261
 GameObject:
   m_ObjectHideFlags: 0

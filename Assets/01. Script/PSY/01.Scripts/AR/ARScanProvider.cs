@@ -84,25 +84,34 @@ namespace ParkSeyang
         {
             if (plane == null) return;
 
+            // 1. 오프셋 적용 (자식들만)
             foreach (Transform child in plane.transform)
             {
-                // 1. 오프셋 적용
                 child.localPosition = new Vector3(0, planeVisualOffset, 0);
+            }
 
-                // 2. 메테리얼 적용 (프리팹의 0번/1번 활용)
-                if (child.TryGetComponent<MeshRenderer>(out var meshRenderer))
+            // 2. 메테리얼 적용 (본체 혹은 자식에 붙은 MeshRenderer 전체 탐색)
+            var renderers = plane.GetComponentsInChildren<MeshRenderer>(true);
+            foreach (var meshRenderer in renderers)
+            {
+                // 최초 감지 시 메테리얼 배열 캐싱
+                if (planeMaterialCache.ContainsKey(plane.trackableId) == false)
                 {
-                    // 최초 감지 시 메테리얼 캐싱
-                    if (planeMaterialCache.ContainsKey(plane.trackableId) == false)
-                    {
-                        planeMaterialCache[plane.trackableId] = meshRenderer.sharedMaterials;
-                    }
+                    planeMaterialCache[plane.trackableId] = meshRenderer.sharedMaterials;
+                    Debug.Log($"[ARScanProvider] 평면({plane.trackableId}) 메테리얼 캐싱 완료. 개수: {meshRenderer.sharedMaterials.Length}");
+                }
 
-                    // 캐시된 메테리얼 중 현재 상태에 맞는 것 선택
-                    var cachedMats = planeMaterialCache[plane.trackableId];
-                    if (cachedMats != null && cachedMats.Length >= 2)
+                // 캐시된 메테리얼 중 현재 상태에 맞는 것 선택 (0: 스캔 중, 1: 완료)
+                var cachedMats = planeMaterialCache[plane.trackableId];
+                if (cachedMats != null && cachedMats.Length >= 2)
+                {
+                    int targetIndex = isAlreadyCompleted ? 1 : 0;
+                    meshRenderer.material = cachedMats[targetIndex];
+                    
+                    // 디버깅용 로그 (너무 자주 찍히지 않도록 완료 시점에만 명시)
+                    if (isAlreadyCompleted == true)
                     {
-                        meshRenderer.material = isAlreadyCompleted ? cachedMats[1] : cachedMats[0];
+                        Debug.Log($"[ARScanProvider] 평면({plane.trackableId}) 메테리얼을 1번(완료)으로 교체했습니다.");
                     }
                 }
             }
@@ -114,16 +123,22 @@ namespace ParkSeyang
 
             bool isHorizontalComplete = currentHorizontalArea >= targetHorizontalArea;
 
+            // [로그] 현재 스캔 진행 상황 출력 (필요시 주석 처리 가능)
+            // Debug.Log($"[ARScanProvider] 현재 면적: {currentHorizontalArea:F2} / 목표: {targetHorizontalArea:F2}");
+
             // [핵심] 상태 변화 감지: 완료되는 순간에 한 번만 실행
             if (isHorizontalComplete == true && isAlreadyCompleted == false)
             {
+                Debug.Log("[ARScanProvider] ★★★ 스캔 목표 달성! 메테리얼 일괄 교체 시작 ★★★");
                 isAlreadyCompleted = true;
-                UpdateAllPlanesMaterial(); // 모든 평면 메테리얼 일괄 교체
+                UpdateAllPlanesMaterial(); // 모든 평면 메테리얼 1번으로 일괄 교체
                 SetScanActive(false);
             }
-            else if (isHorizontalComplete == false)
+            else if (isHorizontalComplete == false && isAlreadyCompleted == true)
             {
+                // 면적이 다시 줄어들 경우 (AABB 특성상 드묾) 상태 복구
                 isAlreadyCompleted = false;
+                UpdateAllPlanesMaterial(); 
                 planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal;
             }
         }
