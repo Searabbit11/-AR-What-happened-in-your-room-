@@ -29,7 +29,8 @@ namespace ParkSeyang
         protected override void Awake()
         {
             base.Awake();
-            if (closeButton != null) closeButton.onClick.AddListener(Close);
+            // [설계 개선] RankingUI는 이제 자체적으로 Close를 호출하지 않고 LobbyUI가 통합 관리합니다.
+            // 에디터와 빌드 간의 버튼 이벤트 실행 순서 차이로 인한 버그를 방지합니다.
         }
 
         public override void Open()
