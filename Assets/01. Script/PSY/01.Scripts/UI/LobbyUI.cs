@@ -35,7 +35,8 @@ namespace ParkSeyang
 
         [Header("Close Buttons")]
         [SerializeField] private Button stageCloseButton;
-        [SerializeField] private Button helpCloseButton; 
+        [SerializeField] private Button helpCloseButton;
+        [SerializeField] private Button rankingCloseButton; // 지원 수정
 
         protected override void Start()
         {
@@ -71,6 +72,7 @@ namespace ParkSeyang
 
             if (stageCloseButton != null) stageCloseButton.onClick.AddListener(CloseAllSubPanels);
             if (helpCloseButton != null) helpCloseButton.onClick.AddListener(CloseAllSubPanels);
+            if (rankingCloseButton != null) rankingCloseButton.onClick.AddListener(CloseAllSubPanels); //지원 수정
 
         }
 
