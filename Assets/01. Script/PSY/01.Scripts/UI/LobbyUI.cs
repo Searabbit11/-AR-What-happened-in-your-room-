@@ -120,6 +120,16 @@ namespace ParkSeyang
 
         public override void Open()
         {
+            // [버그 수정] ZeroDarkMos 님의 제안에 따라 로비 씬이 아닐 경우 활성화를 원천 차단합니다.
+            string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            bool isLobbyScene = sceneName.Contains("Lobby") == true;
+
+            if (isLobbyScene == false)
+            {
+                Close();
+                return;
+            }
+
             base.Open();
             CloseAllSubPanels();
             Refresh();
