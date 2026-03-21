@@ -38,23 +38,22 @@ namespace ParkSeyang
             RefreshRankingList().Forget();
         }
 
-        // [복구/보완] 랭킹 창이 닫힐 때 로비의 메인 콘텐츠를 다시 활성화합니다.
+        // [복구/보완] 랭킹 창이 닫힐 때 로직입니다.
         public override void Close()
         {
             base.Close();
-            
-            // UIManager를 통해 로비 UI를 찾아서 상태를 복구시킵니다.
-            BaseUI lobby = null;
-            if (UIManager.Instance != null)
-            {
-                // UIManager의 사전에 등록된 LobbyUI를 가져와서 리프레시 및 강제 오픈(메인 콘텐츠 복구) 시도
-                UIManager.Instance.SetUIActive(UIType.Lobby, true);
-            }
+            // [설계 개선] RankingUI는 이제 LobbyUI의 상태를 직접 제어하지 않습니다. 
+            // UI 간의 결합도를 낮추고 각자 본연의 기능에 집중합니다.
         }
 
         private async UniTask RefreshRankingList()
         {
-            if (isDataLoading == true) return;
+            if (isDataLoading == true)
+            {
+                Debug.Log("[RankingUI] 이미 랭킹 데이터를 로딩 중입니다. 중복 호출을 무시합니다.");
+                return;
+            }
+            
             isDataLoading = true;
 
             try
