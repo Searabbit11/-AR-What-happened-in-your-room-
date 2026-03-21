@@ -3861,7 +3861,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4877630556672655090
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5991,7 +5991,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageSnap
   scrollRect: {fileID: 6593609584556815975}
-  stageCount: 3
+  stageCount: 5
 --- !u!1 &7596983246826275456
 GameObject:
   m_ObjectHideFlags: 0
