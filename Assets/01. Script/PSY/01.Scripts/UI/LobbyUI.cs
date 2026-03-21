@@ -21,10 +21,12 @@ namespace ParkSeyang
         [SerializeField] private TMP_Text userIdText;
         [SerializeField] private Button gameStartButton;
         [SerializeField] private Button rankingButton;
-
+        [SerializeField] private Button helpButton;
+        
         [Header("Sub Panels")]
         [SerializeField] private GameObject stageSelectionPanel;
         [SerializeField] private GameObject rankingPanel; // [복구] 인스펙터에서 관리 가능하게 추가
+        [SerializeField] private GameObject helpPanel;
 
         [Header("Difficulty Buttons")]
         [SerializeField] private Button easyButton;
@@ -33,6 +35,7 @@ namespace ParkSeyang
 
         [Header("Close Buttons")]
         [SerializeField] private Button stageCloseButton;
+        [SerializeField] private Button helpCloseButton; 
 
         protected override void Start()
         {
@@ -54,18 +57,28 @@ namespace ParkSeyang
                 rankingButton.onClick.RemoveAllListeners();
                 rankingButton.onClick.AddListener(OnRankingClick);
             }
+            
+            if (helpButton != null)
+            {
+                helpButton.onClick.RemoveAllListeners();
+                helpButton.onClick.AddListener(OnHelpClick);
+            }
+
 
             if (easyButton != null) easyButton.onClick.AddListener(() => OnDifficultySelected(0));
             if (normalButton != null) normalButton.onClick.AddListener(() => OnDifficultySelected(1));
             if (hardButton != null) hardButton.onClick.AddListener(() => OnDifficultySelected(2));
 
             if (stageCloseButton != null) stageCloseButton.onClick.AddListener(CloseAllSubPanels);
+            if (helpCloseButton != null) helpCloseButton.onClick.AddListener(CloseAllSubPanels);
+
         }
 
         public void CloseAllSubPanels()
         {
             if (stageSelectionPanel != null) stageSelectionPanel.SetActive(false);
             if (rankingPanel != null) rankingPanel.SetActive(false);
+            if (helpPanel != null) helpPanel.SetActive(false);
 
             if (lobbyMainContent != null) lobbyMainContent.SetActive(true);
         }
@@ -93,6 +106,12 @@ namespace ParkSeyang
             }
             
             if (lobbyMainContent != null) lobbyMainContent.SetActive(false);
+        }
+        
+        private void OnHelpClick()
+        {
+            if (lobbyMainContent != null) lobbyMainContent.SetActive(false);
+            if (helpPanel != null) helpPanel.SetActive(true);
         }
 
         private void OnDifficultySelected(int difficultyIndex)

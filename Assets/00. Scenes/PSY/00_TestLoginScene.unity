@@ -1365,18 +1365,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: 'Scan Map '
       objectReference: {fileID: 0}
-    - target: {fileID: 873271017147317802, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 920435674028271212, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
-      propertyPath: m_sharedMaterial
-      value: 
-      objectReference: {fileID: 6898141960898469622, guid: 659ceb8947c683b4a9e1216df0a67515, type: 2}
-    - target: {fileID: 2977122877113657038, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -421
-      objectReference: {fileID: 0}
     - target: {fileID: 3304816402865531976, guid: 29d157683898c4e499cc80e4231fa09d, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
