@@ -1537,7 +1537,7 @@ MonoBehaviour:
   hitBox: {fileID: 0}
   currentWaterAmount: 100
   maxWaterAmount: 100
-  consumptionRate: 10
+  consumptionRate: 5
 --- !u!1 &3729256709569527237
 GameObject:
   m_ObjectHideFlags: 0

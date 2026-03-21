@@ -14,8 +14,8 @@ namespace ParkSeyang
         [SerializeField] private TMP_Text scoreText;     // 점수 표시
 
         [Header("Visual Options")]
-        [SerializeField] private Color highlightColor = Color.yellow;
-        [SerializeField] private Color defaultColor = Color.white;
+        [SerializeField] private Color highlightColor = Color.green; // 내 점수 표시용 (기본: 초록색)
+        [SerializeField] private Color defaultColor = Color.black;   // 타인 점수 표시용 (기본: 검정색)
 
         /// <summary>
         /// 슬롯에 랭킹 데이터를 주입합니다.
@@ -34,10 +34,12 @@ namespace ParkSeyang
             if (userNameText != null) userNameText.text = data.userName;
             if (scoreText != null) scoreText.text = data.bestScore.ToString("N0");
 
-            // 내 정보 하이라이트
+            // 인스펙터에서 설정한 색상을 적용합니다.
             Color targetColor = isMe ? highlightColor : defaultColor;
+            
             if (userNameText != null) userNameText.color = targetColor;
             if (scoreText != null) scoreText.color = targetColor;
+            if (rankText != null) rankText.color = targetColor; 
         }
 
         public void Clear() => gameObject.SetActive(false);

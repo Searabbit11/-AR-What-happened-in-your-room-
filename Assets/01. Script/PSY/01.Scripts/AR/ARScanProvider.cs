@@ -28,6 +28,10 @@ namespace ParkSeyang
         public event Action<float> OnScanProgressUpdated;
 
         private float currentHorizontalArea = 0.0f;
+        private bool isAlreadyCompleted = false;
+
+        // [추가] 각 평면의 원본 메테리얼 배열을 기억하기 위한 캐시 (상태 교체 시 활용)
+        private Dictionary<TrackableId, Material[]> planeMaterialCache = new Dictionary<TrackableId, Material[]>();
 
         private void Awake()
         {
@@ -61,9 +65,9 @@ namespace ParkSeyang
 
         private void HandleTrackablesChanged(ARTrackablesChangedEventArgs<ARPlane> args)
         {
-            // [추가] 새로 감지되거나 업데이트된 평면들에 시각적 오프셋 적용
-            foreach (var plane in args.added) ApplyVisualOffset(plane);
-            foreach (var plane in args.updated) ApplyVisualOffset(plane);
+            // [추가] 새로 감지되거나 업데이트된 평면들에 시각적 설정(오프셋, 메테리얼) 적용
+            foreach (var plane in args.added) ApplyPlaneSettings(plane);
+            foreach (var plane in args.updated) ApplyPlaneSettings(plane);
 
             // 면적 계산 업데이트
             UpdateTotalAreaAABB();
@@ -74,38 +78,66 @@ namespace ParkSeyang
         }
 
         /// <summary>
-        /// 평면의 자식 오브젝트(Visual)를 설정된 오프셋만큼 아래로 내립니다.
+        /// 평면의 자식 오브젝트(Visual)에 오프셋과 현재 상태에 맞는 메테리얼을 적용합니다.
         /// </summary>
-        private void ApplyVisualOffset(ARPlane plane)
+        private void ApplyPlaneSettings(ARPlane plane)
         {
             if (plane == null) return;
 
-            // ARPlane의 자식들(MeshRenderer 등 비주얼 요소)을 모두 찾아 오프셋 적용
             foreach (Transform child in plane.transform)
             {
-                // 로컬 좌표계에서 Y축(노멀 방향) 아래로 이동
+                // 1. 오프셋 적용
                 child.localPosition = new Vector3(0, planeVisualOffset, 0);
+
+                // 2. 메테리얼 적용 (프리팹의 0번/1번 활용)
+                if (child.TryGetComponent<MeshRenderer>(out var meshRenderer))
+                {
+                    // 최초 감지 시 메테리얼 캐싱
+                    if (planeMaterialCache.ContainsKey(plane.trackableId) == false)
+                    {
+                        planeMaterialCache[plane.trackableId] = meshRenderer.sharedMaterials;
+                    }
+
+                    // 캐시된 메테리얼 중 현재 상태에 맞는 것 선택
+                    var cachedMats = planeMaterialCache[plane.trackableId];
+                    if (cachedMats != null && cachedMats.Length >= 2)
+                    {
+                        meshRenderer.material = isAlreadyCompleted ? cachedMats[1] : cachedMats[0];
+                    }
+                }
             }
         }
 
         private void UpdateDetectionMode()
         {
-            if (planeManager == null)
-            {
-                return;
-            }
+            if (planeManager == null) return;
 
             bool isHorizontalComplete = currentHorizontalArea >= targetHorizontalArea;
 
-            if (isHorizontalComplete == true)
+            // [핵심] 상태 변화 감지: 완료되는 순간에 한 번만 실행
+            if (isHorizontalComplete == true && isAlreadyCompleted == false)
             {
-                // 목표 달성 시 스캔 중단
+                isAlreadyCompleted = true;
+                UpdateAllPlanesMaterial(); // 모든 평면 메테리얼 일괄 교체
                 SetScanActive(false);
             }
-            else
+            else if (isHorizontalComplete == false)
             {
-                // 미달성 시 수평 평면만 감지
+                isAlreadyCompleted = false;
                 planeManager.requestedDetectionMode = PlaneDetectionMode.Horizontal;
+            }
+        }
+
+        /// <summary>
+        /// 현재 트래킹 중인 모든 평면의 메테리얼을 최신 상태로 갱신합니다.
+        /// </summary>
+        private void UpdateAllPlanesMaterial()
+        {
+            if (planeManager == null) return;
+
+            foreach (var plane in planeManager.trackables)
+            {
+                ApplyPlaneSettings(plane);
             }
         }
 

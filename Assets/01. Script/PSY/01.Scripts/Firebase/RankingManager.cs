@@ -59,7 +59,7 @@ namespace ParkSeyang
 
         /// <summary>
         /// Firestore에서 bestScore 기준 상위 유저 데이터를 가져옵니다.
-        /// [핵심 수정] 타인의 닉네임과 점수가 보이지 않는 문제를 해결하기 위해 수동 매핑 로직을 적용했습니다.
+        /// [핵심 수정] ConvertTo<UserData>()를 사용하여 타인의 데이터까지 완벽하게 로드합니다.
         /// </summary>
         public async UniTask<List<UserData>> GetTopRankings(int limit = 15)
         {
@@ -83,31 +83,17 @@ namespace ParkSeyang
 
                     try
                     {
-                        // 1. 수동으로 딕셔너리에서 데이터를 추출 (가장 안전한 방식)
-                        var dataDict = document.ToDictionary();
+                        // [해결책] 수동 매핑 대신 객체 변환 기능을 사용하여 모든 필드를 안전하게 가져옵니다.
+                        UserData profile = document.ConvertTo<UserData>();
                         
-                        UserData profile = new UserData();
-                        
-                        // UID 복구
-                        profile.userUID = dataDict.ContainsKey("userUID") ? dataDict["userUID"].ToString() : document.Id;
-                        
-                        // [중요] 닉네임 복구 (userName 또는 nickname 필드 모두 대응)
-                        if (dataDict.ContainsKey("userName")) profile.userName = dataDict["userName"].ToString();
-                        else if (dataDict.ContainsKey("userNameText")) profile.userName = dataDict["userNameText"].ToString();
-                        else profile.userName = "Unknown User";
-
-                        // [중요] 점수 복구 (Firestore는 숫자를 long으로 저장하므로 명시적 형변환 필요)
-                        if (dataDict.ContainsKey("bestScore")) 
+                        if (profile != null)
                         {
-                            profile.bestScore = Convert.ToInt32(dataDict["bestScore"]);
+                            // 문서 ID를 UID로 보완 (데이터 누락 방지)
+                            if (string.IsNullOrEmpty(profile.userUID) == true) profile.userUID = document.Id;
+                            
+                            rankings.Add(profile);
+                            Debug.Log($"[RankingManager] 유저 로드 성공: {profile.userName} - {profile.bestScore}점");
                         }
-                        else 
-                        {
-                            profile.bestScore = 0;
-                        }
-
-                        rankings.Add(profile);
-                        Debug.Log($"[RankingManager] 유저 로드 성공: {profile.userName} - {profile.bestScore}점");
                     }
                     catch (Exception ex)
                     {
@@ -120,7 +106,7 @@ namespace ParkSeyang
                 Debug.LogError($"[RankingManager] 리더보드 로드 치명적 오류: {e.Message}");
             }
 
-            // 점수순 최종 정렬 보장
+            // 점수순 최종 정렬 보장 및 반환
             return rankings.OrderByDescending(u => u.bestScore).ToList();
         }
     }
