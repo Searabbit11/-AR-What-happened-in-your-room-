@@ -37,6 +37,7 @@ namespace ParkSeyang
 
         [Header("Feedback UI")]
         [SerializeField] private TMP_Text statusText;
+        [SerializeField] private TMP_Text statusText2;
 
         private bool isProcessing = false;
 
@@ -63,6 +64,12 @@ namespace ParkSeyang
             {
                 statusText.text = "아이디와 비밀번호를 입력해주세요.";
                 statusText.color = Color.white;
+            }
+            
+            if (statusText2 != null) 
+            {
+                statusText2.text = "아이디와 비밀번호를 입력해주세요.";
+                statusText2.color = Color.white;
             }
             
             if (idInput != null) idInput.text = "";
@@ -215,6 +222,11 @@ namespace ParkSeyang
             {
                 statusText.text = message;
                 statusText.color = color;
+            }
+            if (statusText2 != null)
+            {
+                statusText2.text = message;
+                statusText2.color = color;
             }
         }
 
