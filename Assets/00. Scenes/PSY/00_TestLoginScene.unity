@@ -2170,6 +2170,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0.00048828125
       objectReference: {fileID: 0}
+    - target: {fileID: 7279022186980514566, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
+      propertyPath: m_Padding.m_Right
+      value: -30
+      objectReference: {fileID: 0}
     - target: {fileID: 7650464943257319236, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -522.99994
@@ -2249,6 +2253,10 @@ PrefabInstance:
     - target: {fileID: 8524260098015339871, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4278216660
+      objectReference: {fileID: 0}
+    - target: {fileID: 8675352941070832110, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
+      propertyPath: m_Color.a
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8675352941070832110, guid: 0594e637b2e46d749be228a55a0f64e5, type: 3}
       propertyPath: m_Color.b
